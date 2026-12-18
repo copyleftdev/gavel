@@ -1,0 +1,7 @@
+/target
+/demo/hdfs/blocks/
+/demo/hdfs/truth.ids
+/demo/hdfs/out/
+/demo/hdfs/.download/
+/mutants.out*/
+__pycache__/

@@ -1,0 +1,33 @@
+#!/bin/sh
+# jifseal DIR: seals DIR/pipeline.sh, a pipeline with jif stages that calls jif as $JIF.
+# Runs it once live on an empty tape, then writes rerun.sh, MANIFEST.out and MANIFEST.in.
+# Anyone can then run DIR/rerun.sh with no key and no network and get the same bytes.
+#
+#   JIF_LIVE='jif --key-file path/to/typesafe.env' tools/jifseal DIR
+set -eu
+dir=${1:?usage: jifseal DIR}
+: "${JIF_LIVE:?set JIF_LIVE to jif and its key option}"
+cd "$dir"
+export LC_ALL=C
+[ -f pipeline.sh ] || { echo "jifseal: no pipeline.sh in $dir" >&2; exit 2; }
+for f in tape.jsonl rerun.sh MANIFEST.in MANIFEST.out out; do
+  [ ! -e "$f" ] || { echo "jifseal: $dir/$f exists; a seal starts clean" >&2; exit 2; }
+done
+
+JIF="$JIF_LIVE --cache tape.jsonl" sh pipeline.sh
+
+cat > rerun.sh <<'RERUN'
+#!/bin/sh
+# Reruns this sealed pipeline offline. Needs sh, coreutils, findutils, sed, awk and jif.
+set -eu
+cd "$(dirname "$0")"
+export LC_ALL=C
+sha256sum --quiet --strict -c MANIFEST.in
+JIF="jif --replay --cache tape.jsonl" sh pipeline.sh > /dev/null
+sha256sum --quiet --strict -c MANIFEST.out
+echo "sealed: every output reproduced"
+RERUN
+find out -type f -print0 | sort -z | xargs -0 sha256sum > MANIFEST.out
+find . -type f ! -path './out/*' ! -name MANIFEST.in -print0 | sort -z \
+  | xargs -0 sha256sum > MANIFEST.in
+echo "jifseal: sealed $(wc -l < MANIFEST.in) inputs and $(wc -l < MANIFEST.out) outputs" >&2
