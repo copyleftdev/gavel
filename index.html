@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>gavel: pipes that judge</title>
+<meta name="description" content="Fifty years of Unix tools handled text flawlessly and understood none of it. gavel adds the missing stage: jif, a grep-like filter that asks Jev a typed question about each record.">
+<meta property="og:title" content="gavel: pipes that judge">
+<meta property="og:description" content="From the first pipe in 1973 to a pipe that judges. jif works like grep, but asks Jev a question about each record.">
+<meta property="og:image" content="https://copyleftdev.github.io/gavel/og.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/instrument-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/instrument-serif-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Instrument Serif";src:url(fonts/instrument-serif-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-latin-opsz-normal.woff2) format("woff2");font-weight:200 800;font-style:normal;font-display:swap}
+@font-face{font-family:"Newsreader";src:url(fonts/newsreader-latin-opsz-italic.woff2) format("woff2");font-weight:200 800;font-style:italic;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Mono";src:url(fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500;font-display:swap}
+
+:root{
+  --serif:"Instrument Serif",Georgia,serif;
+  --body:"Newsreader",Georgia,serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+[data-theme=paper]{
+  --bg:#f5f5f2; --ink:#0a0a0a; --mute:#5a5a57; --hair:rgba(10,10,10,.16); --grid:rgba(10,10,10,.055);
+  --f0:#ffffff; --f1:#e9e9e5; --f2:#cdcdc8; --i0:#2a2a2a; --i1:#121212; --i2:#000; --on-ink:#fff;
+  --glass:rgba(10,10,10,.035); --card:#fff; --code:#0a0a0a; --code-ink:#ededea;
+}
+[data-theme=ink]{
+  --bg:#0b0b0b; --ink:#efefec; --mute:#9a9a96; --hair:rgba(239,239,236,.2); --grid:rgba(239,239,236,.05);
+  --f0:#1d1d1d; --f1:#141414; --f2:#0d0d0d; --i0:#ffffff; --i1:#e4e4e0; --i2:#c4c4bf; --on-ink:#000;
+  --glass:rgba(239,239,236,.04); --card:#121212; --code:#000; --code-ink:#e6e6e2;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:19px;line-height:1.55;
+  background-image:
+    repeating-linear-gradient(30deg,var(--grid) 0 1px,transparent 1px 30px),
+    repeating-linear-gradient(150deg,var(--grid) 0 1px,transparent 1px 30px);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  transition:background-color .4s,color .4s;
+}
+a{color:inherit}
+em{font-style:italic}
+.mono,.label{font-family:var(--mono)}
+.label{font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--mute)}
+code{font-family:var(--mono);font-size:.82em;white-space:nowrap}
+
+/* top bar */
+.bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:28px;padding:0 clamp(16px,6vw,110px);
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair);z-index:20}
+.logo{font-family:var(--serif);font-size:30px;text-decoration:none;letter-spacing:-.01em;line-height:1}
+.logo i{font-style:normal}
+.nav{display:flex;gap:26px;margin:0 auto}
+.nav a{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;color:var(--mute)}
+.nav a:hover{color:var(--ink)}
+.gh{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;text-decoration:none;
+  background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;display:inline-flex;gap:8px;align-items:center}
+.gh svg{width:15px;height:15px;fill:currentColor}
+.theme{width:34px;height:34px;border:1px solid var(--hair);background:transparent;color:var(--ink);border-radius:4px;cursor:pointer;display:grid;place-items:center}
+.theme svg{width:16px;height:16px}
+
+/* story */
+.story{position:relative;height:calc(8 * 110vh)}
+.stage{position:sticky;top:0;height:100vh;overflow:hidden}
+.tabs{position:absolute;top:72px;left:50%;transform:translateX(-50%);display:flex;gap:0;border-bottom:1px solid var(--hair);z-index:3}
+.tabs button{all:unset;cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);
+  padding:10px 14px;position:relative;white-space:nowrap}
+.tabs button.on{color:var(--ink)}
+.tabs button i{position:absolute;left:0;bottom:-1px;height:1px;background:var(--ink);width:0}
+.scene{position:absolute;inset:0;width:100%;height:100%}
+.copy{position:absolute;left:clamp(16px,6vw,110px);top:50%;transform:translateY(-46%);width:min(430px,36vw);z-index:2}
+.ch h1,.ch h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5.2vw,78px);line-height:.98;letter-spacing:-.015em;margin:.35em 0 .4em}
+.ch p{color:var(--mute);margin:0 0 .8em;font-size:18.5px}
+.ch p b{color:var(--ink);font-weight:500}
+.ch pre{font-family:var(--mono);font-size:12px;line-height:1.55;background:var(--code);color:var(--code-ink);padding:12px 14px;margin:14px 0 0;
+  white-space:pre-wrap;word-break:break-word;border-radius:2px;border:1px solid var(--hair)}
+.js .ch{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;transform:translateY(18px);transition:opacity .5s,transform .7s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.js .ch.on{opacity:1;transform:none;pointer-events:auto}
+.sheet{position:absolute;right:clamp(16px,3vw,40px);bottom:24px;border:1px solid var(--ink);font-family:var(--mono);font-size:11px;letter-spacing:.12em;
+  text-transform:uppercase;display:grid;grid-template-columns:auto auto;background:var(--bg);z-index:2}
+.sheet span{padding:7px 12px;border-top:1px solid var(--hair)}
+.sheet span:nth-child(-n+2){border-top:0}
+.sheet span:nth-child(odd){color:var(--mute);border-right:1px solid var(--hair)}
+.hint{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);text-align:center;transition:opacity .4s;z-index:2}
+.mouse{width:22px;height:34px;border:1px solid var(--ink);border-radius:12px;margin:0 auto 10px;position:relative}
+.mouse::after{content:"";position:absolute;left:50%;top:7px;width:1px;height:7px;background:var(--ink);animation:wheel 1.8s infinite}
+@keyframes wheel{0%{opacity:0;transform:translateY(-2px)}40%{opacity:1}100%{opacity:0;transform:translateY(8px)}}
+
+/* svg */
+.scene .bx polygon{stroke:var(--ink);stroke-width:1;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.scene .paper .t{fill:var(--f0)} .scene .paper .l{fill:var(--f1)} .scene .paper .r{fill:var(--f2)}
+.scene .ink .t{fill:var(--i0)} .scene .ink .l{fill:var(--i1)} .scene .ink .r{fill:var(--i2)}
+.scene .pipe .t{fill:var(--f1)} .scene .pipe .l{fill:var(--f2)} .scene .pipe .r{fill:var(--f2)}
+.scene .ghost polygon{fill:var(--glass);stroke-dasharray:3 3}
+.scene .st{stroke:var(--hair);stroke-width:1;vector-effect:non-scaling-stroke}
+.scene .ink .st{stroke:color-mix(in srgb,var(--on-ink) 25%,transparent)}
+.scene text{fill:var(--ink)}
+.scene .ink text{fill:var(--on-ink)}
+.scene .sf{font-family:var(--serif)} .scene .si{font-family:var(--serif);font-style:italic}
+.scene .mf{font-family:var(--mono);letter-spacing:.08em}
+.scene .mute{fill:var(--mute)}
+.scene .foot{fill:none;stroke:var(--ink);stroke-dasharray:2 4;stroke-width:1;vector-effect:non-scaling-stroke;opacity:.6}
+.scene .edge{stroke:var(--ink);stroke-width:1;stroke-dasharray:4 4;vector-effect:non-scaling-stroke}
+.scene .wire{stroke:var(--ink);stroke-width:1;stroke-dasharray:2 3;fill:none;vector-effect:non-scaling-stroke}
+
+/* sections */
+.sec{padding:120px clamp(16px,6vw,110px);border-top:1px solid var(--hair);position:relative}
+.sec h2{font-family:var(--serif);font-weight:400;font-size:clamp(40px,5vw,72px);line-height:1;letter-spacing:-.015em;margin:.3em 0 .35em;max-width:16ch}
+.lede{color:var(--mute);max-width:60ch;font-size:20px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(480px,1fr));gap:22px;margin-top:48px}
+.card{background:var(--card);border:1px solid var(--ink);padding:22px 22px 20px;position:relative}
+.card::after{content:"";position:absolute;inset:6px -7px -7px 6px;border:1px solid var(--hair);z-index:-1}
+.card h3{font-family:var(--serif);font-weight:400;font-size:28px;margin:0 0 12px;line-height:1.05}
+.card pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--code);color:var(--code-ink);padding:14px 16px;margin:0;border:1px solid var(--hair);
+  overflow-x:auto;white-space:pre;border-radius:2px}
+.card p{color:var(--mute);margin:10px 0 0;font-size:16.5px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);margin-top:48px;background:var(--card)}
+.tile{padding:26px 22px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.tile b{display:block;font-family:var(--serif);font-weight:400;font-size:58px;line-height:1;letter-spacing:-.02em}
+.tile span{display:block;color:var(--mute);font-size:15.5px;margin-top:10px}
+table.f1{border-collapse:collapse;width:100%;max-width:980px;margin-top:48px;font-size:17px}
+.f1 th,.f1 td{text-align:left;padding:16px 10px;border-bottom:1px solid var(--hair);vertical-align:middle}
+.f1 th{font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:400}
+.f1 td.n{font-family:var(--mono);font-size:15px;white-space:nowrap}
+.bars{display:grid;gap:5px;min-width:200px}
+.bars i{display:block;height:9px;border:1px solid var(--ink)}
+.bars i.j{background:var(--ink)}
+.bars i.g{background:repeating-linear-gradient(135deg,var(--ink) 0 1px,transparent 1px 4px)}
+.win{font-weight:500;color:var(--ink)}
+.note{margin-top:22px;color:var(--mute);max-width:70ch;font-size:16.5px}
+.contract{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:0;border-top:1px solid var(--ink)}
+.contract li{padding:22px 22px 22px 0;border-bottom:1px solid var(--hair)}
+.contract b{display:block;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.contract span{color:var(--mute);font-size:16.5px}
+.quote{padding:140px clamp(16px,6vw,110px);text-align:center;border-top:1px solid var(--hair)}
+.quote blockquote{font-family:var(--serif);font-size:clamp(32px,4vw,58px);line-height:1.08;margin:0 auto;max-width:22ch;letter-spacing:-.01em}
+.quote cite{display:block;margin-top:28px;font-style:normal}
+.quote .turn{font-family:var(--serif);font-style:italic;font-size:clamp(26px,3vw,40px);margin-top:70px}
+.line{list-style:none;margin:56px 0 0;padding:0;position:relative;max-width:980px}
+.line::before{content:"";position:absolute;left:94px;top:6px;bottom:6px;border-left:1px solid var(--ink)}
+.line li{display:grid;grid-template-columns:94px 1fr;gap:0 34px;padding:0 0 30px;position:relative}
+.line li::before{content:"";position:absolute;left:89px;top:9px;width:9px;height:9px;background:var(--bg);border:1px solid var(--ink);transform:rotate(45deg)}
+.line li.now::before{background:var(--ink)}
+.line time{font-family:var(--mono);font-size:14px;letter-spacing:.08em;padding-top:2px}
+.line div{padding-left:14px}
+.line strong{font-family:var(--serif);font-weight:400;font-size:27px;line-height:1.1;display:block}
+.line span{color:var(--mute);font-size:16.5px}
+footer{padding:80px clamp(16px,6vw,110px) 60px;border-top:1px solid var(--ink);display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:40px;font-size:15.5px;color:var(--mute)}
+footer h4{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink);margin:0 0 12px}
+footer p{margin:0 0 10px}
+.big{font-family:var(--serif);font-size:clamp(90px,16vw,240px);line-height:.8;letter-spacing:-.03em;padding:40px clamp(16px,6vw,110px) 18px;color:var(--ink);overflow:hidden}
+
+@media (max-width:980px){
+  .nav{display:none}
+  .bar{justify-content:space-between}
+  .copy{left:16px;right:16px;width:auto;top:auto;bottom:78px;transform:none}
+  .ch h1,.ch h2{font-size:40px}
+  .ch p{font-size:16px}
+  .ch pre{display:none}
+  .js .copy{background:color-mix(in srgb,var(--bg) 86%,transparent);padding:4px 10px 0;height:300px}
+  .tabs{top:62px;max-width:100vw;overflow-x:auto}
+  .tabs button{padding:9px 9px;font-size:10.5px}
+  .sheet,.hint{display:none}
+  .scene{top:96px;height:calc(100% - 420px)}
+  .grid2{grid-template-columns:1fr}
+  .tiles{grid-template-columns:1fr 1fr}
+  .f1 .bars{display:none}
+  .sec{padding:80px 16px}
+  .line::before{left:64px}.line li{grid-template-columns:64px 1fr}.line li::before{left:59px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.mouse::after{animation:none}}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add("js");try{var t=localStorage.getItem("gavel-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+<header class="bar">
+  <a class="logo" href="#top">gavel<i>.</i></a>
+  <nav class="nav">
+    <a href="#story">Story</a><a href="#use">Use</a><a href="#measured">Measured</a><a href="#contract">Contract</a><a href="#lineage">Lineage</a>
+  </nav>
+  <a class="gh" href="https://github.com/copyleftdev/gavel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  <button class="theme" id="theme" aria-label="Switch between paper and ink"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><circle cx="8" cy="8" r="6"/><path d="M8 2a6 6 0 010 12z" fill="currentColor"/></svg></button>
+</header>
+
+<main id="top">
+<section class="story" id="story" aria-label="From the first pipe to a pipe that judges">
+  <div class="stage">
+    <div class="tabs" id="tabs"></div>
+    <svg class="scene" id="scene" viewBox="-480 -330 960 660" preserveAspectRatio="xMidYMid meet" role="img" aria-label="An isometric drawing that unfolds from one machine into pipes, tools, a city of applications, and a pipe that judges.">
+      <g id="cam"></g>
+    </svg>
+    <div class="copy" id="copy">
+      <article class="ch" data-tab="Machine">
+        <div class="label">Fig. 00 · The machine · 1969</div>
+        <h1>It began with <em>one</em> machine.</h1>
+        <p>In 1969, at Bell Labs, Ken Thompson and Dennis Ritchie began Unix on a little-used PDP-7. It was small enough for two people to hold in their heads.</p>
+      </article>
+      <article class="ch" data-tab="Pipe">
+        <div class="label">Fig. 01 · The pipe · 1973</div>
+        <h2>Then it came apart into <em>tools</em>.</h2>
+        <p>In 1973 Doug McIlroy's pipe reached Unix: the output of one program became the input of the next. <code>grep</code> arrived the same year. A hard job became one line of small, sharp programs.</p>
+        <pre>cat log | grep ERROR | sort | uniq -c</pre>
+      </article>
+      <article class="ch" data-tab="Commons">
+        <div class="label">Fig. 02 · The commons · 1983 to 1991</div>
+        <h2>A <em>commons</em> of small tools.</h2>
+        <p>GNU set out in 1983 to rebuild those tools as free software, and Linux joined them in 1991. For decades thousands of people refined the same small programs, until you could trust them with anything.</p>
+      </article>
+      <article class="ch" data-tab="City">
+        <div class="label">Fig. 03 · The city · 1991 to now</div>
+        <h2>Teams built <em>everything</em> on top.</h2>
+        <p>On that ground, large teams built the web, mail, search and databases, then the applications we called intelligent: spam filters, fraud rules, triage queues. Each held its judgment the only way the tools allowed, in rules written by hand.</p>
+      </article>
+      <article class="ch" data-tab="Gap">
+        <div class="label">Fig. 04 · The gap</div>
+        <h2>Every tool reads text. <em>None</em> understands it.</h2>
+        <p><code>grep</code> can find the word ERROR. It can't tell you that a block of logs went wrong when the failure is a step that never happened, or that a customer is angry. Judgment was the one stage the pipe never had.</p>
+      </article>
+      <article class="ch" data-tab="Judge">
+        <div class="label">Fig. 05 · The judge · now</div>
+        <h2>The pipe learns to <em>judge</em>.</h2>
+        <p><b>jif</b> works like <code>grep</code>, but instead of matching a pattern it asks <b>Jev</b>, TypeSafe's System One model, a question about each record and gets a typed answer back. Jev only judges. Framing, sorting, counting and archiving stay with the tools that already do them well.</p>
+        <pre>journalctl -b | jif --max-records 5000 --max-bytes 2000 "is this line a hardware fault?" | sort | uniq -c</pre>
+      </article>
+      <article class="ch" data-tab="Shapes">
+        <div class="label">Fig. 06 · Three shapes</div>
+        <h2>One question. Three <em>shapes</em> of answer.</h2>
+        <p>Yes or no, like <code>grep</code>. A choice among up to 255 labels, where <code>--split</code> files each record into its own file. Or a score on a scale you write. In the sealed HDFS demo, jif filed 103 failed blocks: <b>deletion 48, never-stored 18, write-failed 17, replication 16, other 4</b>.</p>
+      </article>
+      <article class="ch" data-tab="Seal">
+        <div class="label">Fig. 07 · The seal</div>
+        <h2>Sealed, then replayed <em>offline</em>.</h2>
+        <p><code>jifseal</code> runs a pipeline once, live, and keeps every answer on a tape. <code>rerun.sh</code> replays it with no key and no network and checks every byte against sha256 manifests. Change one input byte, one answer or one line of the pipeline, and the rerun fails.</p>
+      </article>
+    </div>
+    <div class="sheet" aria-hidden="true"><span>Sheet</span><span>gavel / lineage</span><span>Projection</span><span>iso 30°</span><span>Year</span><span id="year">1969</span></div>
+    <div class="hint label" id="hint"><div class="mouse"></div>Scroll to open the machine</div>
+  </div>
+</section>
+
+<section class="quote" aria-label="The Unix philosophy">
+  <div class="label">The Unix philosophy</div>
+  <blockquote>“Write programs that do one thing and do it well. Write programs to work together. Write programs to handle text streams, because that is a universal interface.”</blockquote>
+  <cite class="label">Doug McIlroy, as summarized by Peter H. Salus, <em>A Quarter Century of Unix</em>, 1994</cite>
+  <p class="turn">Text streams were universal. Understanding them never was.</p>
+</section>
+
+<section class="sec" id="use">
+  <div class="label">Fig. 08 · Use</div>
+  <h2>Use it like <em>grep</em>.</h2>
+  <p class="lede">Bytes in, bytes out, input order kept, grep's exit codes. Limits are required, so a run never costs more than you said. Every example below is in the README.</p>
+  <div class="grid2">
+    <div class="card"><h3>Keep the lines that matter</h3>
+<pre>journalctl -b \
+  | jif --max-records 5000 --max-bytes 2000 \
+        "is this line a hardware fault?" \
+  | sort | uniq -c</pre></div>
+    <div class="card"><h3>Rank by probability</h3>
+<pre>jif --emit p --max-records 1000 --max-bytes 500 \
+    "is the customer angry?" &lt; tickets.txt \
+  | sort -rn | head</pre><p>At low base rates, take the top of <code>sort -rn</code> rather than trusting p &gt; 0.5.</p></div>
+    <div class="card"><h3>Choose a label</h3>
+<pre>jif --max-records 1000 --max-bytes 500 \
+    --choice 'bug=A defect report' \
+    --choice 'ask=A feature request' \
+    --choice 'other=Anything else' \
+    "what is this ticket?" &lt; tickets.txt \
+  | cut -f1 | sort | uniq -c</pre></div>
+    <div class="card"><h3>File each record</h3>
+<pre>jif --max-records 1000 --max-bytes 500 \
+    --split triage/ \
+    --choice 'bug=...' --choice 'ask=...' \
+    "what is this ticket?" &lt; tickets.txt</pre><p>Appends each record to <code>triage/NAME</code>. Those files must not exist yet.</p></div>
+    <div class="card"><h3>Score on your scale</h3>
+<pre>jif --max-records 1000 --max-bytes 500 \
+    --score routine --score 'worth a look' \
+    --score urgent \
+    "how urgent is this?" &lt; alerts.txt \
+  | sort -rn | head</pre></div>
+    <div class="card"><h3>Judge whole files</h3>
+<pre>find . -name '*.log' -print0 \
+  | jif -z --file --max-records 500 \
+        --max-bytes 8000 "contains a stack trace?" \
+  | xargs -0 tar czf hits.tgz</pre></div>
+  </div>
+  <p class="note">Build with <code>cargo build --release -p gavel-cli</code>. The key is read from <code>TYPESAFE_API_KEY</code> or from <code>--key-file FILE</code>.</p>
+</section>
+
+<section class="sec" id="measured">
+  <div class="label">Fig. 09 · Measured</div>
+  <h2>Measured <em>before</em> it was trusted.</h2>
+  <p class="lede">Every claim passed a gate written down before the data was read. The held-out data was sealed by sha256, and every threshold has a stated source.</p>
+  <table class="f1">
+    <thead><tr><th>Data</th><th>grep F1</th><th>jif F1</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>HDFS block logs<br><span class="label">failures that show as a missing step</span></td><td class="n">0.898</td><td class="n win">0.962</td><td><div class="bars"><i class="g" style="width:89.8%"></i><i class="j" style="width:96.2%"></i></div></td></tr>
+      <tr><td>SMS spam<br><span class="label">meaning in free text</span></td><td class="n">0.937</td><td class="n win">0.966</td><td><div class="bars"><i class="g" style="width:93.7%"></i><i class="j" style="width:96.6%"></i></div></td></tr>
+      <tr><td>BGL alerts<br><span class="label">a fixed vocabulary</span></td><td class="n win">0.963</td><td class="n">0.889</td><td><div class="bars"><i class="g" style="width:96.3%"></i><i class="j" style="width:88.9%"></i></div></td></tr>
+    </tbody>
+  </table>
+  <p class="note">Sealed held-out sets of 2,000 BGL, 2,000 HDFS and 772 SMS records; the regex was written on separate data with the labels in view. Hatched: grep. Solid: jif. On a known vocabulary grep wins, so put it first: <code>grep -vE '&lt;known noise&gt;' | jif …</code></p>
+  <div class="tiles">
+    <div class="tile"><b>2.4×</b><span>cheaper per record than Claude Haiku 5.5 on the same records</span></div>
+    <div class="tile"><b>4.6×</b><span>faster per record than Haiku 5.5</span></div>
+    <div class="tile"><b>$0.05</b><span>about, per 1,000 short records</span></div>
+    <div class="tile"><b>0.17%</b><span>of yes/no decisions change when asked again</span></div>
+    <div class="tile"><b>5,000</b><span>seeded simulation runs per check, every output byte predicted by an independent model</span></div>
+    <div class="tile"><b>0</b><span>surviving mutants in the core under <code>cargo mutants</code></span></div>
+  </div>
+</section>
+
+<section class="sec" id="contract">
+  <div class="label">Fig. 10 · Contract</div>
+  <h2>It keeps the <em>discipline</em> of its neighbours.</h2>
+  <ul class="contract">
+    <li><b>Exit codes as grep</b><span>0 something selected, 1 nothing, 2 any error. A refused record counts as an error.</span></li>
+    <li><b>Fails closed</b><span>A refusal, fault, malformed answer or answer from another model never passes a record. It goes to <code>--rejects</code>.</span></li>
+    <li><b>Limits are required</b><span><code>--max-records</code> and <code>--max-bytes</code>. Exceed either and the run stops with no call past it.</span></li>
+    <li><b>Input order kept</b><span>Output keeps input order with <code>--jobs</code> calls in flight.</span></li>
+    <li><b>Secrets stay home</b><span>A record that looks like it holds a key, token or password is refused before sending.</span></li>
+    <li><b>The model is pinned</b><span>To <code>jev-1.14.0</code>, the one that was measured. An answer from another model is refused.</span></li>
+    <li><b>Receipts</b><span><code>--receipt FILE</code> writes the record's sha256, value, decision, model and request hash for every decision.</span></li>
+    <li><b>Cache and replay</b><span><code>--cache</code> resumes an interrupted run. <code>--replay</code> uses the cache only and never opens a socket.</span></li>
+  </ul>
+</section>
+
+<section class="sec" id="lineage">
+  <div class="label">Fig. 11 · Lineage</div>
+  <h2>Fifty-seven years of <em>Unix</em>.</h2>
+  <ol class="line">
+    <li><time>1969</time><div><strong>Unix</strong><span>Begun at Bell Labs by Ken Thompson and Dennis Ritchie on a PDP-7.</span></div></li>
+    <li><time>1973</time><div><strong>The pipe, and grep</strong><span>Doug McIlroy's pipes arrive in Version 3 Unix; Ken Thompson's grep follows in Version 4.</span></div></li>
+    <li><time>1974</time><div><strong>sed</strong><span>Lee McMahon's stream editor.</span></div></li>
+    <li><time>1977</time><div><strong>awk</strong><span>Aho, Weinberger and Kernighan.</span></div></li>
+    <li><time>1978</time><div><strong>“Make each program do one thing well.”</strong><span>McIlroy, Pinson and Tague, foreword to the Unix issue of the Bell System Technical Journal.</span></div></li>
+    <li><time>1983</time><div><strong>GNU</strong><span>Richard Stallman announces a free Unix-compatible system.</span></div></li>
+    <li><time>1988</time><div><strong>POSIX</strong><span>IEEE 1003.1 writes the shared interface down.</span></div></li>
+    <li><time>1991</time><div><strong>Linux</strong><span>Linus Torvalds announces a free kernel; with GNU it becomes the commons.</span></div></li>
+    <li class="now"><time>2026</time><div><strong>The pipe that judges</strong><span>gavel adds <code>jif</code>, built on the open-source <a href="https://github.com/copyleftdev/hoa-rs">hoa</a> crate: Jev becomes one more specialist in the line.</span></div></li>
+  </ol>
+</section>
+</main>
+
+<div class="big" aria-hidden="true">gavel<span style="font-style:italic">.</span></div>
+<footer>
+  <div><h4>gavel</h4><p>Pipes that judge. MIT or Apache-2.0, at your option.</p><p><a href="https://github.com/copyleftdev/gavel">github.com/copyleftdev/gavel</a></p></div>
+  <div><h4>Independence</h4><p>gavel is an independent project. It reaches Jev, TypeSafe's System One model, through the open-source hoa crates. TypeSafe didn't write gavel and doesn't endorse or support it.</p></div>
+  <div><h4>Credits</h4><p>Demo data by <a href="https://github.com/logpai/loghub">Loghub</a> (HDFS_v1, CC BY 4.0). Type: Instrument Serif, Newsreader and IBM Plex Mono, under the <a href="fonts/OFL.txt">SIL Open Font License</a>.</p></div>
+</footer>
+
+<script>
+(() => {
+"use strict";
+const root = document.documentElement;
+document.getElementById("theme").addEventListener("click", () => {
+  const t = root.dataset.theme === "ink" ? "paper" : "ink";
+  root.dataset.theme = t;
+  try { localStorage.setItem("gavel-theme", t); } catch (e) {}
+});
+
+/* ---------- isometric engine ---------- */
+const C = Math.cos(Math.PI / 6), S = 0.5, K = 18, F = 16;
+const P = (x, y, z) => [(x - y) * C * K, ((x + y) * S - z) * K];
+const r1 = n => Math.round(n * 10) / 10;
+const pts = (...ps) => ps.map(p => r1(p[0]) + "," + r1(p[1])).join(" ");
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = u => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const lerp = (a, b, u) => a + (b - a) * u;
+const M = {
+  top: (x, y, z) => { const [e, f] = P(x, y, z); return `matrix(${C*K/F} ${S*K/F} ${-C*K/F} ${S*K/F} ${r1(e)} ${r1(f)})`; },
+  left: (x, y, z) => { const [e, f] = P(x, y, z); return `matrix(${C*K/F} ${S*K/F} 0 ${K/F} ${r1(e)} ${r1(f)})`; },
+  right: (x, y, z) => { const [e, f] = P(x, y, z); return `matrix(${C*K/F} ${-S*K/F} 0 ${K/F} ${r1(e)} ${r1(f)})`; },
+};
+function kf(T, fr) {
+  if (T <= fr[0][0]) return fr[0][1];
+  for (let i = 0; i < fr.length - 1; i++) {
+    const [t0, a] = fr[i], [t1, b] = fr[i + 1];
+    if (T <= t1) {
+      const u = t1 > t0 ? ease((T - t0) / (t1 - t0)) : 1, o = {};
+      for (const k in a) o[k] = typeof a[k] === "number" && typeof b[k] === "number" ? lerp(a[k], b[k], u) : (u < .5 ? a[k] : b[k]);
+      return o;
+    }
+  }
+  return fr[fr.length - 1][1];
+}
+const num = (T, fr) => kf(T, fr.map(([t, v]) => [t, { v }])).v;
+const esc = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+function text(m, s, size, cls, anchor = "middle", op = 1, dy = 0) {
+  if (op < .02) return "";
+  return `<text transform="${m}" font-size="${size}" class="${cls}" text-anchor="${anchor}" dominant-baseline="middle" y="${dy}" opacity="${r1(op * 100) / 100}">${esc(s)}</text>`;
+}
+function box(o) {
+  const { x, y, z, w, d, h } = o;
+  if (o.op < .02 || w <= 0 || d <= 0) return "";
+  const hh = Math.max(h, .02);
+  const a = P(x, y, z + hh), b = P(x + w, y, z + hh), c = P(x + w, y + d, z + hh), e = P(x, y + d, z + hh);
+  const b0 = P(x + w, y, z), c0 = P(x + w, y + d, z), e0 = P(x, y + d, z);
+  let s = `<g class="bx ${o.kind || "paper"}" opacity="${r1(o.op * 100) / 100}">`;
+  s += `<polygon class="l" points="${pts(e, c, c0, e0)}"/><polygon class="r" points="${pts(b, c, c0, b0)}"/><polygon class="t" points="${pts(a, b, c, e)}"/>`;
+  if (o.floors && hh > .9) {
+    for (let zz = z + .7; zz < z + hh - .3; zz += .7) {
+      const p1 = P(x, y + d, zz), p2 = P(x + w, y + d, zz), p3 = P(x + w, y, zz);
+      s += `<polyline class="st" fill="none" points="${pts(p1, p2, p3)}"/>`;
+    }
+  }
+  if (o.side) o.side.forEach((ln, i) => { s += text(M.left(x + .35, y + d, z + hh - .45 - i * .5), ln, 5.6, "mf", "start", o.sideOp ?? 1); });
+  if (o.rside) s += text(M.right(x + w, y + d - .35, z + .55), o.rside, 6.2, "mf", "start", o.sideOp ?? 1);
+  const cx = x + w / 2, cy = y + d / 2;
+  if (o.label) s += text(M.top(cx, cy, z + hh), o.label, o.lsize || 14, o.lfont || "mf", "middle", o.lop ?? 1, o.ldy || 0);
+  if (o.label2) s += text(M.top(cx, cy, z + hh), o.label2, o.l2size || 7, o.l2font || "mf", "middle", o.l2op ?? 1, o.l2dy || 0);
+  if (o.label3) s += text(M.top(cx, cy, z + hh), o.label3, o.l3size || 7, "mf", "middle", o.l3op ?? 1, o.l3dy || 0);
+  return s + "</g>";
+}
+function foot(o, op) {
+  if (op < .02) return "";
+  const { x, y, w, d } = o;
+  return `<polygon class="foot" opacity="${r1(op * 100) / 100}" points="${pts(P(x, y, 0), P(x + w, y, 0), P(x + w, y + d, 0), P(x, y + d, 0))}"/>`;
+}
+function wireBox(o, op) {
+  if (op < .02) return "";
+  const { x, y, z, w, d, h } = o;
+  const v = [[x, y, z], [x + w, y, z], [x + w, y + d, z], [x, y + d, z]].map(([a, b, c]) => [P(a, b, c), P(a, b, c + h)]);
+  let s = `<g opacity="${r1(op * 100) / 100}"><polygon points="${pts(v[0][1], v[1][1], v[2][1], v[3][1])}" style="fill:var(--glass)"/>`;
+  for (let i = 0; i < 4; i++) {
+    const j = (i + 1) % 4;
+    s += `<line class="edge" x1="${r1(v[i][0][0])}" y1="${r1(v[i][0][1])}" x2="${r1(v[j][0][0])}" y2="${r1(v[j][0][1])}"/>`;
+    s += `<line class="edge" x1="${r1(v[i][1][0])}" y1="${r1(v[i][1][1])}" x2="${r1(v[j][1][0])}" y2="${r1(v[j][1][1])}"/>`;
+    s += `<line class="edge" x1="${r1(v[i][0][0])}" y1="${r1(v[i][0][1])}" x2="${r1(v[i][1][0])}" y2="${r1(v[i][1][1])}"/>`;
+  }
+  return s + "</g>";
+}
+
+/* ---------- the world ---------- */
+const TOOLS = ["cat", "grep", "sed", "awk", "sort", "uniq", "cut", "tr", "wc", "head", "tail", "tee", "find", "xargs", "comm", "join", "paste", "diff"];
+const APPS = ["web", "mail", "search", "db", "dns", "spam filter", "fraud rules", "triage", "ranking", "moderation", "siem", "recsys", "ci", "crm", "ads", "maps", "ocr", "chat"];
+const EXTRA = ["payroll", "erp", "cdn", "video", "billing", "support", "alerts", "vpn", "etl", "auth", "forms", "wiki"];
+const PIPE = { cat: 0, grep: 1, sort: 4, uniq: 5 };
+const C4 = { cat: -7.5, grep: -2.5, sort: 2.5, uniq: 7.5 };
+const C5 = { cat: -10, grep: -5, sort: 5, uniq: 10 };
+const SLICE = { cat: 0, grep: 1, sort: 2, uniq: 3 };
+const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const gridAt = (col, row) => [-8.5 + 3.4 * col, -3.4 + 3.4 * row];
+const tall = (i, ri) => 1.1 + rnd(i) * 3.4 + (4 - ri) * .75;
+
+const B = (cx, cy, w, h, z = 0, op = 1, d = w) => ({ x: cx - w / 2, y: cy - d / 2, z, w, d, h, op });
+const objs = [];
+TOOLS.forEach((name, i) => {
+  const col = i % 6, row = Math.floor(i / 6), [gx, gy] = gridAt(col, row);
+  const grid = B(gx, gy, 2.4, 1.2), city = B(gx, gy, 2.4, tall(i, row + 1));
+  const del = (col * .025 + row * .05);
+  let fr;
+  if (name in PIPE) {
+    const j = SLICE[name], sl = { x: -3 + 1.5 * j, y: -3, z: 0, w: 1.5, d: 6, h: 4, op: 0 };
+    const p4 = B(C4[name], 0, 3, 1.6), p5 = B(C5[name], 0, 3, 1.6);
+    const tail = name === "sort" || name === "uniq";
+    fr = [[0, sl], [.42, sl], [.4201, { ...sl, op: 1 }], [.5, { ...sl, op: 1 }], [1, p4], [1.6, p4], [2, grid], [2.6, grid], [3, city], [3.6, city],
+      [4, p5], [5.6, p5], [6, tail ? { ...p5, op: 0 } : p5], [6.6, tail ? { ...p5, op: 0 } : p5], [7, p5]];
+  } else {
+    const hi = { ...grid, z: 7, op: 0 }, gone = { ...city, h: .2, op: 0 };
+    fr = [[0, hi], [1.6, hi], [2, grid], [2.6, grid], [3, city], [3.6, city], [4, gone]];
+  }
+  objs.push({ name, app: APPS[i], fr, del, pipe: name in PIPE });
+});
+EXTRA.forEach((app, k) => {
+  const col = k % 6, back = k < 6, [gx] = gridAt(col, 0), gy = back ? -6.8 : 6.8, ri = back ? 0 : 4;
+  const city = B(gx, gy, 2.4, tall(40 + k, ri)), low = { ...city, h: 0, op: 0 };
+  objs.push({ name: "", app, fr: [[0, low], [2.6, low], [3, city], [3.6, city], [4, low]], del: col * .03 + (back ? 0 : .08), pipe: false });
+});
+
+const GAP = B(0, 0, 3, 1.6);
+const JIF_UP = { ...B(0, 0, 3, 1.6), z: 8, op: 0 }, JIF = B(0, 0, 3, 1.6);
+const KINDS = [["deletion", 48], ["never-stored", 18], ["write-failed", 17], ["replication", 16], ["other", 4]];
+const BINY = [-6, -3, 0, 3, 6], BINX = 6.5;
+const TAPE = B(0, 5.2, 3.2, .55, 0, 1, 2);
+const GLASS = { x: -13.6, y: -2.3, z: 0, w: 26.4, d: 8.8, h: 3.4 };
+
+const CAM = [[0, { s: 1.7, x: 150, y: 55 }], [.42, { s: 1.7, x: 150, y: 55 }], [1, { s: 1.25, x: 150, y: 70 }], [1.6, { s: 1.25, x: 150, y: 70 }],
+  [2, { s: 1.22, x: 140, y: 45 }], [2.6, { s: 1.22, x: 140, y: 45 }], [3, { s: 1.05, x: 135, y: 125 }], [3.6, { s: 1.05, x: 135, y: 125 }],
+  [4, { s: 1.12, x: 150, y: 50 }], [5.6, { s: 1.12, x: 150, y: 50 }], [6, { s: 1.1, x: 120, y: 85 }], [6.6, { s: 1.1, x: 120, y: 85 }],
+  [7, { s: 1, x: 150, y: 55 }]];
+const YEAR = [[0, 1969], [.42, 1969], [1, 1973], [1.6, 1973], [2, 1983], [2.6, 1991], [3, 1991], [3.6, 2025], [4, 2026]];
+
+const N = 15, SPEED = .085, BELT = 1.05;
+function render(T, time) {
+  const items = [], under = [], over = [];
+  const add = (k, s) => s && items.push([k, s]);
+
+  // monolith
+  const mono = T < .42 ? 1 : 0;
+  if (mono) {
+    const m = { x: -3, y: -3, z: 0, w: 6, d: 6, h: 4, op: 1, label: "unix", lsize: 50, lfont: "si", ldy: -6,
+      label2: "BELL LABS · PDP-7 · 1969", l2size: 4.8, l2dy: 22, side: ["login: ken", "$ ed", "$ cc", "$ _"], rside: "AT&T  ·  MURRAY HILL" };
+    add(0, box(m));
+    under.push(foot({ x: -3.6, y: -3.6, w: 7.2, d: 7.2 }, .8));
+  }
+  const cityF = num(T, [[0, 0], [2.62, 0], [2.9, 1], [3.58, 1], [3.8, 0]]);
+  const labIn = num(T, [[0, 0], [.7, 0], [.95, 1]]);
+  const st = {};
+  for (const o of objs) {
+    const s = kf(T - o.del, o.fr);
+    st[o.name || o.app] = s;
+    if (s.op < .02) continue;
+    const b = { ...s, kind: "paper", floors: cityF > .3 };
+    const toolOp = (o.pipe ? labIn : 1) * (1 - cityF);
+    if (o.name) { b.label = o.name; b.lop = toolOp; b.lsize = o.pipe && T > .9 && T < 2 ? 15 : 12; }
+    b.label2 = o.app.toUpperCase(); b.l2op = cityF; b.l2size = o.app.length > 8 ? 5.2 : 6.4;
+    add(s.x + s.y + s.w / 2 + s.d / 2, box(b));
+  }
+
+  // the gap and the judge
+  const gap = kf(T, [[0, { ...GAP, op: 0 }], [3.6, { ...GAP, op: 0 }], [4, GAP], [4.6, GAP], [4.95, { ...GAP, op: 0 }]]);
+  if (gap.op > .02) add(1.5, box({ ...gap, kind: "ghost", label: "?", lsize: 40, lfont: "si" }));
+  const jif = kf(T, [[0, JIF_UP], [4.5, JIF_UP], [5, JIF]]);
+  if (jif.op > .02) {
+    under.push(foot(JIF, jif.z > .05 ? jif.op : 0));
+    add(1.5, box({ ...jif, kind: "ink", label: "jif", lsize: 34, lfont: "si", ldy: -2, side: ["JEV 1.14.0"], sideOp: 1 }));
+  }
+  const landed = jif.op > .95 && jif.z < .2;
+
+  // bins
+  const binsF = num(T, [[0, 0], [5.6, 0], [6, 1], [6.6, 1], [7, 0]]);
+  const bins = KINDS.map(([nm, n], k) => {
+    const h = n / 48 * 6 + .25, b = kf(T - k * .04, [[0, { ...B(BINX, BINY[k], 2.2, 0), op: 0 }], [5.6, { ...B(BINX, BINY[k], 2.2, 0), op: 0 }], [6, B(BINX, BINY[k], 2.2, h)], [6.6, B(BINX, BINY[k], 2.2, h)], [7, { ...B(BINX, BINY[k], 2.2, 0), op: 0 }]]);
+    if (b.op > .02) {
+      add(BINX + BINY[k] + 2, box({ ...b, kind: k === 0 ? "ink" : "paper", label: String(n), lsize: 24, lfont: "sf", floors: true }));
+      under.push(text(M.top(BINX + 1.5, BINY[k] - .05, 0), nm.toUpperCase(), 7, "mf", "start", b.op));
+    }
+    return { ...b, n, top: b.z + b.h };
+  });
+
+  // tape and glass
+  const sealF = num(T, [[0, 0], [6.6, 0], [7, 1]]);
+  if (sealF > .02) {
+    add(TAPE.x + TAPE.y + 2, box({ ...TAPE, op: sealF, label: "tape.jsonl", lsize: 8 }));
+    const a = P(0, 1.5, .3), b = P(0, TAPE.y, .3);
+    over.push(`<line class="wire" opacity="${sealF}" x1="${r1(a[0])}" y1="${r1(a[1])}" x2="${r1(b[0])}" y2="${r1(b[1])}"/>`);
+    over.push(wireBox(GLASS, sealF));
+    over.push(text(M.top(GLASS.x + .6, GLASS.y + .9, GLASS.z + GLASS.h), "SEALED  ·  TAPE SHA256 169377475F…", 7.2, "mf", "start", sealF));
+    under.push(text(M.top(GLASS.x + .4, GLASS.y + GLASS.d + .9, 0), "rerun.sh  ·  no key  ·  no network  ·  every byte checked", 8.4, "mf", "start", sealF));
+  }
+
+  // pipes and records
+  const vp = num(T, [[0, 0], [.85, 0], [1, 1], [1.55, 1], [1.72, 0], [3.85, 0], [4.05, 1]]);
+  const mid = landed ? jif : gap.op > .3 ? gap : null;
+  const line = [st.cat, st.grep, mid, st.sort, st.uniq].filter(b => b && b.op > .3);
+  if (vp > .02) {
+    const duct = (x0, x1) => x1 - x0 > .05 && add(x0 + .1, box({ x: x0, y: -.25, z: .55, w: x1 - x0, d: .5, h: .5, op: vp, kind: "pipe" }));
+    duct(-15, line[0].x);
+    for (let i = 0; i + 1 < line.length; i++) duct(line[i].x + line[i].w, line[i + 1].x);
+    const last = line[line.length - 1];
+    if (last === st.uniq) duct(last.x + last.w, 14.5);
+    if (T < 2) under.push(text(M.top(-12.5, 3.1, 0), "cat log | grep ERROR | sort | uniq -c", 10, "mf", "start", vp));
+
+    for (let i = 0; i < N; i++) {
+      const raw = time * SPEED + i / N, u = raw % 1, cyc = Math.floor(raw);
+      let x = -15 + 29.5 * u, y = 0, z = BELT, op = vp, kind = "paper";
+      const inside = line.some(b => x + .3 > b.x && x - .3 < b.x + b.w);
+      if (inside) continue;
+      if (mid === gap && gap.op > .3 && x > gap.x - .3) continue;
+      if (landed && x > jif.x + jif.w) {
+        const dx = x - (jif.x + jif.w), keep = rnd(i * 31 + cyc * 7) < .3;
+        if (!keep) {
+          z = BELT - dx * dx * .45; y = dx * .35; op *= clamp(1 - dx / 2.6);
+          if (op < .03) continue;
+        } else {
+          kind = "ink";
+          if (binsF > .5) {
+            const r = rnd(i * 13 + cyc * 3) * 103; let acc = 0, k = 0;
+            for (; k < 4; k++) { acc += KINDS[k][1]; if (r < acc) break; }
+            const bin = bins[k], s = clamp(dx / (BINX - 1.1 - (jif.x + jif.w)));
+            if (s >= 1) continue;
+            x = jif.x + jif.w + dx; y = lerp(0, BINY[k], ease(s));
+            z = lerp(BELT, bin.top + .3, s) + Math.sin(Math.PI * s) * 1.4; op = binsF;
+          }
+        }
+      }
+      add(x + y + .25, box({ x: x - .25, y: y - .25, z, w: .5, d: .5, h: .5, op, kind }));
+    }
+  }
+
+  items.sort((a, b) => a[0] - b[0]);
+  const cam = { ...kf(T, CAM) };
+  if (narrow) { cam.s *= 1.6; cam.x = (cam.x - 150) * 1.6; cam.y = (cam.y - 40) * 1.6; }
+  return `<g transform="translate(${r1(cam.x)} ${r1(cam.y)}) scale(${(cam.s).toFixed(3)})">${under.join("")}${items.map(i => i[1]).join("")}${over.join("")}</g>`;
+}
+
+/* ---------- scroll ---------- */
+const story = document.getElementById("story"), cam = document.getElementById("cam");
+const chs = [...document.querySelectorAll(".ch")], tabs = document.getElementById("tabs");
+const yearEl = document.getElementById("year"), hint = document.getElementById("hint");
+const NCH = chs.length;
+chs.forEach((ch, i) => {
+  const b = document.createElement("button");
+  b.innerHTML = `${String(i).padStart(2, "0")} ${ch.dataset.tab}<i></i>`;
+  b.addEventListener("click", () => {
+    const top = story.offsetTop, span = story.offsetHeight - innerHeight;
+    scrollTo({ top: top + span * (i + .3) / NCH, behavior: reduce ? "auto" : "smooth" });
+  });
+  tabs.appendChild(b);
+});
+const tabBtns = [...tabs.children];
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const narrowQ = matchMedia("(max-width: 980px)");
+let narrow = narrowQ.matches;
+narrowQ.addEventListener("change", e => { narrow = e.matches; });
+let T = 0, target = 0, active = -1, last = 0, visible = true;
+function measure() {
+  const span = story.offsetHeight - innerHeight;
+  target = clamp((scrollY - story.offsetTop) / span) * (NCH - .001);
+}
+addEventListener("scroll", measure, { passive: true });
+addEventListener("resize", measure);
+new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(story);
+function tick(now) {
+  requestAnimationFrame(tick);
+  if (!visible) return;
+  T = reduce ? target : T + (target - T) * Math.min(1, (now - last) / 1000 * 7);
+  last = now;
+  cam.innerHTML = render(T, reduce ? 3.3 : now / 1000);
+  const a = clamp(Math.floor(T + .22), 0, NCH - 1);
+  if (a !== active) {
+    active = a;
+    chs.forEach((c, i) => c.classList.toggle("on", i === a));
+    tabBtns.forEach((b, i) => b.classList.toggle("on", i === a));
+  }
+  tabBtns.forEach((b, i) => { b.lastChild.style.width = (clamp(T - i) * 100).toFixed(1) + "%"; });
+  yearEl.textContent = T >= 4 ? "now" : Math.round(num(T, YEAR));
+  hint.style.opacity = T > .15 ? 0 : 1;
+}
+measure();
+requestAnimationFrame(t => { last = t; T = target; tick(t); });
+})();
+</script>
+</body>
+</html>
