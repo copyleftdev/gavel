@@ -77,6 +77,7 @@ code{font-family:var(--mono);font-size:.82em;white-space:nowrap}
 .card pre{font-family:var(--mono);font-size:12.5px;line-height:1.6;background:var(--code);color:var(--code-ink);padding:14px 16px;margin:0;overflow-x:auto;white-space:pre;border:1px solid var(--hair)}
 .card p{color:var(--mute);margin:10px 0 0;font-size:16.5px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--ink);margin-top:48px;background:var(--card)}
+.tiles.four{grid-template-columns:repeat(4,1fr)}
 .tile{padding:26px 22px;border-right:1px solid var(--hair);border-bottom:1px solid var(--hair)}
 .tile b{display:block;font-family:var(--serif);font-weight:400;font-size:58px;line-height:1;letter-spacing:-.02em}
 .tile span{display:block;color:var(--mute);font-size:15.5px;margin-top:10px}
@@ -90,6 +91,17 @@ table.f1{border-collapse:collapse;width:100%;max-width:980px;margin-top:48px;fon
 .bars i.g{background:repeating-linear-gradient(135deg,var(--ink) 0 1px,transparent 1px 4px)}
 .win{font-weight:500;color:var(--ink)}
 .note{margin-top:22px;color:var(--mute);max-width:70ch;font-size:16.5px}
+.flow{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(4,1fr);gap:0;max-width:1180px;counter-reset:st}
+.flow li{position:relative;border:1px solid var(--ink);margin-right:-1px;padding:20px 20px 22px;background:var(--card);counter-increment:st}
+.flow li::before{content:counter(st);font-family:var(--serif);font-size:44px;line-height:1;display:block;margin-bottom:10px;color:transparent;-webkit-text-stroke:1px var(--ink)}
+.flow li::after{content:"";position:absolute;right:-9px;top:50%;width:16px;height:16px;background:var(--bg);border-top:1px solid var(--ink);border-right:1px solid var(--ink);transform:translateY(-50%) rotate(45deg);z-index:1}
+.flow li:last-child::after{display:none}
+.flow b{font-family:var(--serif);font-weight:400;font-size:26px;display:block;line-height:1.05;margin-bottom:8px}
+.flow span{color:var(--mute);font-size:15.5px;display:block}
+.flow code{font-size:13px}
+.flow li.judge{background:var(--ink);color:var(--bg)}
+.flow li.judge::before{-webkit-text-stroke:1px var(--bg)}
+.flow li.judge span{color:var(--bg);opacity:.75}
 .contract{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));border-top:1px solid var(--ink)}
 .contract li{padding:22px 22px 22px 0;border-bottom:1px solid var(--hair)}
 .contract b{display:block;font-family:var(--mono);font-weight:500;font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
@@ -124,9 +136,10 @@ footer p{margin:0 0 10px}
   .rail button span{display:none}
   .numeral{font-size:200px;bottom:auto;top:60px;right:10px}
   .grid2{grid-template-columns:1fr}
-  .tiles{grid-template-columns:1fr 1fr}
+  .tiles,.tiles.four{grid-template-columns:1fr 1fr}
   .f1 .bars{display:none}
   .sec{padding:80px 16px}
+  .flow{grid-template-columns:1fr}.flow li{margin:0 0 -1px}.flow li::after{right:auto;left:28px;top:auto;bottom:-9px;transform:rotate(135deg)}
   .line::before{left:64px}.line li{grid-template-columns:64px 1fr}.line li::before{left:59px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hint svg{animation:none}}
@@ -138,7 +151,7 @@ footer p{margin:0 0 10px}
 <header class="bar">
   <a class="logo" href="#top">gavel.</a>
   <nav class="nav">
-    <a href="#story">Story</a><a href="#use">Use</a><a href="#measured">Measured</a><a href="#contract">Contract</a><a href="#lineage">Lineage</a>
+    <a href="#story">Story</a><a href="#use">Use</a><a href="#measured">Measured</a><a href="#network">Network</a><a href="#contract">Contract</a><a href="#lineage">Lineage</a>
   </nav>
   <a class="gh" href="https://github.com/copyleftdev/gavel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   <button class="theme" id="theme" aria-label="Switch between paper and ink"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 14 14 2v12z" fill="currentColor"/><path d="M2 2h12v12H2z"/></svg></button>
@@ -267,6 +280,32 @@ footer p{margin:0 0 10px}
     <div class="tile"><b>5,000</b><span>seeded simulation runs per check, every output byte predicted by an independent model</span></div>
     <div class="tile"><b>0</b><span>surviving mutants in the core under <code>cargo mutants</code></span></div>
   </div>
+</section>
+
+<section class="sec" id="network">
+  <div class="label">Orchestration</div>
+  <h2>Diagnosing a <em>network</em>.</h2>
+  <p class="lede">Collectors gather the evidence and something has to read it. We put jif in that seat on a fault lab, where Docker containers break their own network in known ways, and measured it against grep and awk. The rules won where they were written for the fault. Where they weren&rsquo;t, jif beat them by one host, but its doubt pointed at their mistakes.</p>
+  <ol class="flow" aria-label="The diagnosis pipeline">
+    <li><b>Collect</b><span><code>ip</code>, <code>ping</code>, <code>dig</code>, <code>curl -v</code> on each host, one evidence bundle each. Plain <code>sh</code>; runs on a real host as is.</span></li>
+    <li><b>Rules first</b><span><code>awk</code> names the causes you can name: link, routing, DNS, loss, latency, refused, filtered.</span></li>
+    <li class="judge"><b>jif judges</b><span>For each host: does the service really work? Does the rules&rsquo; cause explain all the evidence? A no escalates.</span></li>
+    <li><b>Report</b><span><code>jif -z</code> keeps each escalated host&rsquo;s failing probes; <code>sort</code>, <code>join</code>, <code>paste</code> write it up.</span></li>
+  </ol>
+  <table class="f1">
+    <thead><tr><th>Held-out, sealed</th><th>rules</th><th>with jif</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>8 textbook causes, jif alone<br><span class="label">the faults the rules were written for</span></td><td class="n win">64/64</td><td class="n">60/64</td><td><div class="bars"><i class="g" style="width:100%"></i><i class="j" style="width:93.75%"></i></div></td></tr>
+      <tr><td>5 kinds the rules never saw, rules first<br><span class="label">plus healthy hosts and known controls</span></td><td class="n">46/62</td><td class="n win">47/62</td><td><div class="bars"><i class="g" style="width:74.2%"></i><i class="j" style="width:75.8%"></i></div></td></tr>
+    </tbody>
+  </table>
+  <div class="tiles four">
+    <div class="tile"><b>16 of 19</b><span>the rules&rsquo; 16 wrong verdicts were all among the 19 jif was least sure of, out of 30 (a post hoc reading)</span></div>
+    <div class="tile"><b>3/16</b><span>of those wrong verdicts overturned at p &gt; 0.5: an MTU black hole read as &ldquo;filtered&rdquo;, a wrong DNS answer as &ldquo;routing&rdquo;</span></div>
+    <div class="tile"><b>2/14</b><span>right verdicts jif wrongly doubted</span></div>
+    <div class="tile"><b>0</b><span>false alarms on healthy hosts, in both tests</span></div>
+  </div>
+  <p class="note">So: name what you can with rules, give them a catch-all for &ldquo;working&rdquo;, and let jif rank the rules&rsquo; verdicts with <code>--emit p</code>. Review the least-confident first; don&rsquo;t trust p &gt; 0.5. The fault kinds, questions and rules were all written by Claude, so this covers these lab faults, not field accuracy. The diagnosis is sealed in the repository and replays offline with <code>make netdiag</code>: no key, no network, every byte checked.</p>
 </section>
 
 <section class="sec" id="contract">
