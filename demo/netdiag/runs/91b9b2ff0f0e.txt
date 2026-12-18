@@ -1,0 +1,78 @@
+### interfaces
+$ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0@if1374      UP             fe:3f:a9:79:b3:f4 <BROADCAST,MULTICAST,UP,LOWER_UP> 
+exit 0
+
+### addresses
+$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if1374      UP             10.77.0.10/24 
+exit 0
+
+### routes
+$ ip route
+default via 10.77.0.1 dev eth0 
+10.77.0.0/24 dev eth0 proto kernel scope link src 10.77.0.10 
+exit 0
+
+### resolver
+$ grep -E ^(nameserver|search|options) /etc/resolv.conf
+nameserver 10.77.0.2
+exit 0
+
+### gateway
+$ ping -n -c 6 -i 0.2 -W 1 10.77.0.1
+PING 10.77.0.1 (10.77.0.1) 56(84) bytes of data.
+64 bytes from 10.77.0.1: icmp_seq=1 ttl=64 time=0.325 ms
+64 bytes from 10.77.0.1: icmp_seq=2 ttl=64 time=0.171 ms
+64 bytes from 10.77.0.1: icmp_seq=3 ttl=64 time=0.228 ms
+64 bytes from 10.77.0.1: icmp_seq=4 ttl=64 time=0.254 ms
+64 bytes from 10.77.0.1: icmp_seq=5 ttl=64 time=1.81 ms
+64 bytes from 10.77.0.1: icmp_seq=6 ttl=64 time=0.084 ms
+
+--- 10.77.0.1 ping statistics ---
+6 packets transmitted, 6 received, 0% packet loss, time 1033ms
+rtt min/avg/max/mdev = 0.084/0.478/1.810/0.599 ms
+exit 0
+
+### resolver reachable
+$ ping -n -c 6 -i 0.2 -W 1 10.77.0.2
+PING 10.77.0.2 (10.77.0.2) 56(84) bytes of data.
+64 bytes from 10.77.0.2: icmp_seq=1 ttl=64 time=0.277 ms
+64 bytes from 10.77.0.2: icmp_seq=2 ttl=64 time=0.266 ms
+64 bytes from 10.77.0.2: icmp_seq=3 ttl=64 time=0.150 ms
+64 bytes from 10.77.0.2: icmp_seq=4 ttl=64 time=0.166 ms
+64 bytes from 10.77.0.2: icmp_seq=5 ttl=64 time=0.191 ms
+64 bytes from 10.77.0.2: icmp_seq=6 ttl=64 time=0.126 ms
+
+--- 10.77.0.2 ping statistics ---
+6 packets transmitted, 6 received, 0% packet loss, time 1040ms
+rtt min/avg/max/mdev = 0.126/0.196/0.277/0.056 ms
+exit 0
+
+### name lookup
+$ dig +time=2 +tries=1 +nocmd +nostats app.lab
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: REFUSED, id: 58904
+;; flags: qr rd ra; QUERY: 1, ANSWER: 0, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+; EDE: 14 (Not Ready)
+;; QUESTION SECTION:
+;app.lab.			IN	A
+exit 0
+
+### target ping
+$ ping -n -c 10 -i 0.2 -W 1 app.lab
+ping: app.lab: Temporary failure in name resolution
+exit 2
+
+### http
+$ curl -sS -v -m 4 http://app.lab:8080/
+* Could not resolve host: app.lab
+curl: (6) Could not resolve host: app.lab
+http 000 connect 0.000000s first-byte 0.000000s total 0.000189s
+exit 6
+

@@ -1,6 +1,7 @@
 # make check: fmt, clippy, tests and the 5,000-run simulation. make mutants: cargo-mutants on the core.
 # make demo: rebuild the sealed HDFS demo's inputs from LogHub and replay it offline.
-.PHONY: check fmt clippy test mutants demo
+# make netdiag: replay the sealed network-diagnosis demo offline (its inputs ship with it).
+.PHONY: check fmt clippy test mutants demo netdiag
 
 check: fmt clippy test
 
@@ -23,3 +24,7 @@ demo:
 	cargo build --release -p gavel-cli
 	python3 -I tools/fetch-hdfs-demo.py demo/hdfs $(if $(ZIP),--zip $(ZIP))
 	PATH="$(TARGET_DIR)/release:$$PATH" sh demo/hdfs/rerun.sh
+
+netdiag:
+	cargo build --release -p gavel-cli
+	PATH="$(TARGET_DIR)/release:$$PATH" sh demo/netdiag/rerun.sh

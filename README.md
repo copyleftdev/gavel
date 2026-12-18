@@ -96,6 +96,50 @@ blocks that were sealed. The project was called jevbin when the demo was sealed,
 in the sealed `pipeline.sh` still says so. Data by [Loghub](https://github.com/logpai/loghub);
 see [`demo/hdfs/NOTICE.md`](demo/hdfs/NOTICE.md) for its notice and citations.
 
+## Network diagnosis: where jif helps and where it doesn't
+
+Diagnosing a network is a pipeline too: collectors gather evidence, and something has to read
+it. We measured jif as that reader on a fault lab. Docker containers break their own network
+in a known way, and `tools/netlab/collect.sh` gathers the evidence on the client: `ip`,
+`ping`, `dig` and `curl -v`. The collector is plain `sh` and runs on a real host as is. The
+label for each run is the fault that was injected.
+
+| Test (held-out, sealed) | grep/awk rules | with jif |
+|---|---|---|
+| 8 textbook causes (link, routing, DNS, loss, latency, refused, filtered, healthy), jif alone | **64/64** | 60/64 |
+| 5 kinds the rules were never written for, plus healthy hosts and known controls: rules first, jif judges each verdict | 46/62 | 47/62 |
+
+What we take from it:
+- **On faults you can name, write the rule.** grep and awk were perfect on the textbook
+  causes they were written for.
+- **A catch-all with a clear definition of "working" catches loud new faults:** an HTTP 503,
+  a slow app, TLS spoken to a plain port.
+- **jif's value was in doubting the rules.** An MTU black hole looks like "filtered" to the
+  rules, and a wrong DNS answer looks like "routing". Asked whether each verdict holds, jif
+  rarely said no at p > 0.5 (3 of 16). But its p ranked the rules' 16 wrong verdicts among
+  its 19 least confident, out of 30. So use `--emit p` and review the least-confident
+  verdicts first, rather than trusting p > 0.5.
+- **The cost.** jif's check wrongly doubted 2 of 14 right verdicts, and it never raised a
+  false alarm on a healthy host.
+
+Both runs used Claude-written fault kinds, questions and rules. The claim covers these lab
+faults, not field accuracy.
+
+**The demo, "Which hosts can't reach the service, and is the rules' diagnosis right?"**, lives
+in `demo/netdiag`. Its 62 evidence bundles ship with it:
+The sealed comments call the two tests M4 and M4b, their internal names.
+
+1. `rules.sh` labels every host.
+2. `jif -z` asks of every rules-healthy host whether the service really works, and of every
+   other host whether the rules' cause explains its evidence. A "no" escalates the host.
+3. `awk` cuts each escalated host into its probes, and `jif -z` keeps the failing ones.
+4. `sort`, `join` and `paste` write the report.
+
+```sh
+make netdiag    # replay it offline: no key, no network, every output byte checked
+docker build -t gavel-netlab:1 tools/netlab && python3 tools/netlab/lab.py 1 2 runs-out m4b   # your own lab runs
+```
+
 ## Contract
 
 - Exit codes as grep: **0** something selected (or labelled, or scored), **1** nothing, **2**

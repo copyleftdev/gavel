@@ -1,0 +1,93 @@
+### interfaces
+$ ip -br link
+lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> 
+eth0@if1546      UP             8e:a1:8e:58:f7:fa <BROADCAST,MULTICAST,UP,LOWER_UP> 
+exit 0
+
+### addresses
+$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0@if1546      UP             10.77.0.10/24 
+exit 0
+
+### routes
+$ ip route
+default via 10.77.0.1 dev eth0 
+10.77.0.0/24 dev eth0 proto kernel scope link src 10.77.0.10 
+exit 0
+
+### resolver
+$ grep -E ^(nameserver|search|options) /etc/resolv.conf
+nameserver 10.77.0.2
+exit 0
+
+### gateway
+$ ping -n -c 6 -i 0.2 -W 1 10.77.0.1
+PING 10.77.0.1 (10.77.0.1) 56(84) bytes of data.
+64 bytes from 10.77.0.1: icmp_seq=1 ttl=64 time=0.175 ms
+64 bytes from 10.77.0.1: icmp_seq=2 ttl=64 time=0.196 ms
+64 bytes from 10.77.0.1: icmp_seq=3 ttl=64 time=0.076 ms
+64 bytes from 10.77.0.1: icmp_seq=4 ttl=64 time=0.149 ms
+64 bytes from 10.77.0.1: icmp_seq=5 ttl=64 time=0.177 ms
+64 bytes from 10.77.0.1: icmp_seq=6 ttl=64 time=0.169 ms
+
+--- 10.77.0.1 ping statistics ---
+6 packets transmitted, 6 received, 0% packet loss, time 1036ms
+rtt min/avg/max/mdev = 0.076/0.157/0.196/0.038 ms
+exit 0
+
+### resolver reachable
+$ ping -n -c 6 -i 0.2 -W 1 10.77.0.2
+PING 10.77.0.2 (10.77.0.2) 56(84) bytes of data.
+64 bytes from 10.77.0.2: icmp_seq=1 ttl=64 time=0.192 ms
+64 bytes from 10.77.0.2: icmp_seq=2 ttl=64 time=0.153 ms
+64 bytes from 10.77.0.2: icmp_seq=3 ttl=64 time=0.159 ms
+64 bytes from 10.77.0.2: icmp_seq=4 ttl=64 time=0.211 ms
+64 bytes from 10.77.0.2: icmp_seq=5 ttl=64 time=0.274 ms
+64 bytes from 10.77.0.2: icmp_seq=6 ttl=64 time=0.139 ms
+
+--- 10.77.0.2 ping statistics ---
+6 packets transmitted, 6 received, 0% packet loss, time 1033ms
+rtt min/avg/max/mdev = 0.139/0.188/0.274/0.045 ms
+exit 0
+
+### name lookup
+$ dig +time=2 +tries=1 +nocmd +nostats app.lab
+;; Got answer:
+;; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 49684
+;; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1
+
+;; OPT PSEUDOSECTION:
+; EDNS: version: 0, flags:; udp: 1232
+;; QUESTION SECTION:
+;app.lab.			IN	A
+
+;; ANSWER SECTION:
+app.lab.		0	IN	A	10.77.0.2
+exit 0
+
+### target ping
+$ ping -n -c 10 -i 0.2 -W 1 app.lab
+PING app.lab (10.77.0.2) 56(84) bytes of data.
+64 bytes from 10.77.0.2: icmp_seq=1 ttl=64 time=0.107 ms
+64 bytes from 10.77.0.2: icmp_seq=2 ttl=64 time=0.163 ms
+64 bytes from 10.77.0.2: icmp_seq=3 ttl=64 time=0.240 ms
+64 bytes from 10.77.0.2: icmp_seq=4 ttl=64 time=0.438 ms
+64 bytes from 10.77.0.2: icmp_seq=5 ttl=64 time=0.241 ms
+64 bytes from 10.77.0.2: icmp_seq=6 ttl=64 time=0.244 ms
+64 bytes from 10.77.0.2: icmp_seq=7 ttl=64 time=0.277 ms
+64 bytes from 10.77.0.2: icmp_seq=8 ttl=64 time=0.174 ms
+64 bytes from 10.77.0.2: icmp_seq=9 ttl=64 time=0.477 ms
+64 bytes from 10.77.0.2: icmp_seq=10 ttl=64 time=0.505 ms
+
+--- app.lab ping statistics ---
+10 packets transmitted, 10 received, 0% packet loss, time 1869ms
+rtt min/avg/max/mdev = 0.107/0.286/0.505/0.131 ms
+exit 0
+
+### http
+$ curl -sS -v -m 4 http://app.lab:8080/big.bin
+* Connected to app.lab (10.77.0.2) port 8080 (#0)
+http 503 connect 0.002477s first-byte 0.005029s total 0.005231s
+exit 0
+
