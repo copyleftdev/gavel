@@ -108,6 +108,7 @@ label for each run is the fault that was injected.
 |---|---|---|
 | 8 textbook causes (link, routing, DNS, loss, latency, refused, filtered, healthy), jif alone | **64/64** | 60/64 |
 | 5 kinds the rules were never written for, plus healthy hosts and known controls: rules first, jif judges each verdict | 46/62 | 47/62 |
+| Review queue on a new seed: wrong rules verdicts among the 19 least confident of 30 | random order ≈ 10/16 | **15/16** |
 
 What we take from it:
 - **On faults you can name, write the rule.** grep and awk were perfect on the textbook
@@ -117,10 +118,16 @@ What we take from it:
 - **jif's value was in doubting the rules.** An MTU black hole looks like "filtered" to the
   rules, and a wrong DNS answer looks like "routing". Asked whether each verdict holds, jif
   rarely said no at p > 0.5 (3 of 16). But its p ranked the rules' 16 wrong verdicts among
-  its 19 least confident, out of 30. So use `--emit p` and review the least-confident
-  verdicts first, rather than trusting p > 0.5.
+  its 19 least confident, out of 30. That was read after the fact, so we tested it again on a
+  new sealed seed, with the queue size fixed in advance: the 19 least confident of 30 held 15
+  of the 16 wrong verdicts, where a random queue would hold about 10 (P ≈ 0.0003). So use
+  `--emit p` and review the least-confident verdicts first, rather than trusting p > 0.5.
 - **The cost.** jif's check wrongly doubted 2 of 14 right verdicts, and it never raised a
   false alarm on a healthy host.
+- **Settle firewall REJECT with a rule.** A REJECT that curl reports as `No route to host`
+  reads as a routing fault, and jif misread it in every round. Where you can tell it apart
+  (the gateway and the service answer ping, the route table is clean), decide it with a rule
+  before asking jif.
 
 Both runs used Claude-written fault kinds, questions and rules. The claim covers these lab
 faults, not field accuracy.
