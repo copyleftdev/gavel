@@ -124,7 +124,34 @@ footer h4{font-family:var(--mono);font-weight:500;font-size:11.5px;letter-spacin
 footer p{margin:0 0 10px}
 .big{font-family:var(--serif);font-size:clamp(90px,16vw,240px);line-height:.8;letter-spacing:-.03em;padding:40px clamp(16px,6vw,110px) 18px;color:var(--ink);overflow:hidden}
 
+.netstory,#network{--bg:#060606;--ink:#eeeeea;--mute:#8f8f8a;--hair:rgba(238,238,234,.16);--numeral:rgba(238,238,234,.07);--card:#0d0d0d;--code:#000;--code-ink:#e6e6e2;background:var(--bg);color:var(--ink)}
+.dk .bar{--bg:#060606;--ink:#eeeeea;--mute:#8f8f8a;--hair:rgba(238,238,234,.16);color:var(--ink)}
+.netstory{position:relative;height:calc(7 * 115vh);border-top:1px solid var(--hair)}
+#net{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ncopy{position:absolute;left:clamp(16px,6vw,110px);top:50%;transform:translateY(-46%);width:min(430px,34vw);z-index:2}
+.ncopy::before{content:"";position:absolute;inset:-40px -30px -40px -200px;background:radial-gradient(closest-side,rgba(6,6,6,.85),rgba(6,6,6,.6) 70%,transparent);z-index:-1;pointer-events:none}
+.nch h2{font-family:var(--serif);font-weight:400;font-size:clamp(44px,5vw,74px);line-height:.98;letter-spacing:-.015em;margin:.35em 0 .4em}
+.nch p{color:var(--mute);margin:0 0 .8em;font-size:18px}
+.nch p b{color:var(--ink);font-weight:500}
+.nch pre{font-family:var(--mono);font-size:12px;line-height:1.55;background:#000;color:var(--code-ink);padding:12px 14px;margin:14px 0 0;white-space:pre-wrap;word-break:break-word;border:1px solid var(--hair)}
+.js .nch{position:absolute;inset:0 auto auto 0;width:100%;opacity:0;transform:translateY(18px);transition:opacity .55s,transform .8s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.js .nch.on{opacity:1;transform:none;pointer-events:auto}
+.nstep{display:flex;align-items:center;gap:12px}
+.nstep i{width:26px;height:26px;border:1px solid var(--ink);display:grid;place-items:center;font-style:normal;font-family:var(--mono);font-size:11px;color:var(--ink);letter-spacing:0}
+.nrail{position:absolute;right:clamp(14px,2.6vw,40px);top:50%;transform:translateY(-50%);display:grid;gap:14px;z-index:3}
+.nrail button{all:unset;cursor:pointer;width:9px;height:9px;border:1px solid var(--ink);position:relative}
+.nrail button.on{background:var(--ink)}
+.nrail button span{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap;color:var(--mute);opacity:0;transition:opacity .3s}
+.nrail button:hover span,.nrail button.on span{opacity:1}
 @media (max-width:980px){
+  .ncopy{left:16px;right:16px;width:auto;top:auto;bottom:60px;transform:none}
+  .js .ncopy{height:320px}
+  .ncopy::before{inset:-40px -16px -60px -16px;background:linear-gradient(transparent,rgba(6,6,6,.9) 30%)}
+  .nch h2{font-size:38px}
+  .nch p{font-size:15.5px}
+  .nch pre{display:none}
+  .nrail{top:84px;right:auto;left:50%;transform:translateX(-50%);display:flex;gap:16px}
+  .nrail button span{display:none}
   .nav{display:none}
   .bar{justify-content:space-between}
   .copy{left:16px;right:16px;width:auto;top:auto;bottom:70px;transform:none}
@@ -151,7 +178,7 @@ footer p{margin:0 0 10px}
 <header class="bar">
   <a class="logo" href="#top">gavel.</a>
   <nav class="nav">
-    <a href="#story">Story</a><a href="#use">Use</a><a href="#measured">Measured</a><a href="#network">Network</a><a href="#contract">Contract</a><a href="#lineage">Lineage</a>
+    <a href="#story">Story</a><a href="#use">Use</a><a href="#measured">Measured</a><a href="#netstory">Network</a><a href="#contract">Contract</a><a href="#lineage">Lineage</a>
   </nav>
   <a class="gh" href="https://github.com/copyleftdev/gavel"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   <button class="theme" id="theme" aria-label="Switch between paper and ink"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor"><path d="M2 14 14 2v12z" fill="currentColor"/><path d="M2 2h12v12H2z"/></svg></button>
@@ -279,6 +306,53 @@ footer p{margin:0 0 10px}
     <div class="tile"><b>0.17%</b><span>of yes/no decisions change when asked again</span></div>
     <div class="tile"><b>5,000</b><span>seeded simulation runs per check, every output byte predicted by an independent model</span></div>
     <div class="tile"><b>0</b><span>surviving mutants in the core under <code>cargo mutants</code></span></div>
+  </div>
+</section>
+
+<section class="netstory" id="netstory" aria-label="A network diagnosis, told as a terminal scrolls: rules first, jif judges">
+  <div class="stage">
+    <canvas id="net" role="img" aria-label="Sixty-two hosts on a floor send packets to one service. Most break. Each files an evidence sheet; rules sort the sheets into piles by cause; a beam labelled jif sweeps the piles and lifts the doubtful sheets onto an escalation pile; the rules' verdicts then stand in a row ordered by jif's confidence, wrong ones at the low end; finally every sheet is sealed in a box. Behind it all, real terminal output scrolls."></canvas>
+    <div class="ncopy" id="ncopy">
+      <article class="nch" data-tab="The hosts">
+        <div class="label nstep"><i>1</i>Network diagnosis</div>
+        <h2>Sixty-two hosts, one <em>service</em>.</h2>
+        <p>Every host needs <code>app.lab</code>, and every host can say what it sees: its interfaces and routes, pings to the gateway and the resolver, a DNS lookup, an HTTP request.</p>
+      </article>
+      <article class="nch" data-tab="Faults">
+        <div class="label nstep"><i>2</i>Faults</div>
+        <h2>Then the network <em>breaks</em>.</h2>
+        <p>In a lab, Docker containers break their own network on purpose, twelve ways: a link down, a route gone, a dead resolver, lost packets, a 503, a slow app, an MTU black hole, a wrong DNS answer. Each host's label is the fault that was injected.</p>
+      </article>
+      <article class="nch" data-tab="Evidence">
+        <div class="label nstep"><i>3</i>Evidence</div>
+        <h2>Every host files its <em>evidence</em>.</h2>
+        <p><code>collect.sh</code> runs nine read-only probes, <code>ip</code>, <code>ping</code>, <code>dig</code>, <code>curl -v</code>, and writes one bundle per host. It's plain <code>sh</code>, and it runs on a real host as is.</p>
+      </article>
+      <article class="nch" data-tab="Rules first">
+        <div class="label nstep"><i>4</i>Rules first</div>
+        <h2>Rules name what they <em>can</em>.</h2>
+        <p>Thirty lines of <code>awk</code>, written for seven textbook causes, label every host. On the faults they were written for they were perfect: 64 of 64. But they have no word for an MTU black hole and call it <b>filtered</b>, and they call a wrong DNS answer <b>routing</b>. To them, 32 hosts look healthy.</p>
+      </article>
+      <article class="nch" data-tab="jif judges">
+        <div class="label nstep"><i>5</i>jif judges</div>
+        <h2><em>jif</em> doubts the rules.</h2>
+        <p>jif asks one question per host. If the rules found it healthy: does the service really work from here? If they named a cause: does that cause explain all the evidence? A no escalates the host to a person.</p>
+        <p><b>29 of 62</b> escalated: every 503, slow app and TLS error, 3 of the rules' 16 mistakes, and 2 right verdicts it shouldn't have doubted.</p>
+      </article>
+      <article class="nch" data-tab="The doubt">
+        <div class="label nstep"><i>6</i>The doubt</div>
+        <h2>Its doubt points at the <em>mistakes</em>.</h2>
+        <p>Stand the rules' 30 verdicts in a row, ordered by jif's confidence. All 16 wrong ones fall among the 19 it was least sure of. That reading is post hoc, but the lesson holds: rank with <code>--emit p</code> and review from the bottom, rather than trusting p&nbsp;&gt;&nbsp;0.5.</p>
+      </article>
+      <article class="nch" data-tab="Sealed">
+        <div class="label nstep"><i>7</i>Sealed</div>
+        <h2>The diagnosis is <em>sealed</em>.</h2>
+        <p>Every answer is kept on a tape. <code>rerun.sh</code> replays the whole diagnosis with no key and no network and checks every byte: an incident record anyone can rerun.</p>
+        <pre>make netdiag
+sealed: every output reproduced</pre>
+      </article>
+    </div>
+    <nav class="nrail" id="nrail" aria-label="Network steps"></nav>
   </div>
 </section>
 
@@ -766,5 +840,381 @@ resize(); measure();
 requestAnimationFrame(t => { last = t; T = target; tick(t); });
 })();
 </script>
+<script>
+(() => {
+/* The network chapter: real lab data (demo/netdiag), drawn on black over a live terminal. */
+const D = {"hosts":[["0bbffe3a20f1","loss","loss","loss",0.6],["0d6727bb2b2a","app-error","healthy","escalate",null],["0deb2c820a4f","app-slow","healthy","escalate",null],["0e52b74750fc","app-error","healthy","escalate",null],["0ec39586118d","link","link","link",0.77],["0f04494428b2","app-slow","healthy","escalate",null],["1215863bfb3b","filtered","filtered","escalate",0.45],["13ce0c93ef0b","app-error","healthy","escalate",null],["14b1fd8ac7a1","healthy","healthy","healthy",null],["179e6d18dda7","healthy","healthy","healthy",null],["1c547ea4e60d","dns","dns","dns",0.85],["1cc97d4566f9","app-slow","healthy","escalate",null],["2369b654f7e2","tls","healthy","escalate",null],["2e466696d5d0","dns-wrong","routing","routing",0.59],["323313620413","app-slow","healthy","escalate",null],["32b8bad8415a","dns-wrong","routing","escalate",0.46],["362a9432047f","latency","latency","latency",0.77],["392b091a65ac","routing","routing","escalate",0.5],["3b6cc59741a3","link","link","link",0.81],["3c363721bd93","mtu","filtered","filtered",0.56],["3ed7383f347e","latency","latency","latency",0.79],["42fd55eb7620","filtered","filtered","filtered",0.76],["436ffe03ef60","mtu","filtered","filtered",0.56],["4fdcffe805c6","routing","routing","routing",0.73],["53d76025c585","app-slow","healthy","escalate",null],["57b9e7cd8c0e","app-error","healthy","escalate",null],["63837e965e8f","mtu","filtered","escalate",0.46],["6702ca1cad69","app-error","healthy","escalate",null],["6ded6184a5ce","mtu","filtered","filtered",0.52],["6e98c71ff907","healthy","healthy","healthy",null],["6fa555fc8f37","healthy","healthy","healthy",null],["715afb6cbeb2","dns-wrong","routing","routing",0.54],["72d66132f92a","loss","loss","loss",0.76],["73b2bcb1a9b0","dns-wrong","routing","routing",0.55],["76ecadab7cde","tls","healthy","escalate",null],["8066242ee4ab","tls","healthy","escalate",null],["8dfcbc1d1884","tls","healthy","escalate",null],["91b9b2ff0f0e","dns","dns","dns",0.85],["92388e561875","app-error","healthy","escalate",null],["924d9130dcff","app-slow","healthy","escalate",null],["92a09001f8cf","dns-wrong","routing","routing",0.52],["94ca70e5d046","tls","healthy","escalate",null],["9ced03206951","tls","healthy","escalate",null],["9d1b3750444e","dns-wrong","routing","escalate",0.5],["a207474dea12","dns-wrong","routing","routing",0.56],["a58e9564e16b","mtu","filtered","filtered",0.59],["a9e11fe2cd94","healthy","healthy","healthy",null],["b5ce195ec957","mtu","filtered","filtered",0.53],["b6f5e9ec89b4","mtu","filtered","filtered",0.61],["b8335e22210f","healthy","healthy","healthy",null],["b8bc7269457f","app-error","healthy","escalate",null],["be85abb36482","tls","healthy","escalate",null],["c98732904fb1","app-slow","healthy","escalate",null],["ca835d8582b3","refused","refused","refused",0.93],["cc31a33213ee","refused","refused","refused",0.92],["ce6c082a7c72","app-error","healthy","escalate",null],["d82718564a2e","healthy","healthy","healthy",null],["d9642d71c768","tls","healthy","escalate",null],["de846bf2e402","healthy","healthy","healthy",null],["e5a3acb210ee","app-slow","healthy","escalate",null],["f21666bd2d83","dns-wrong","routing","routing",0.58],["f4bfb6b790d6","mtu","filtered","filtered",0.68]],"term":[["$ ip -br link","eth0@if1442      UP             16:0c:86:31:fd:02 <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1338      UP             22:1f:46:dc:ff:8a <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1554      UP             1a:24:76:09:62:f5 <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1490      UP             8a:d6:41:6c:99:28 <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1562      UP             62:ec:43:50:38:5c <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1378      UP             46:ce:ca:17:e5:db <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1542      UP             12:96:16:c1:3f:26 <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr","$ ip -br link","eth0@if1350      UP             16:25:9e:22:01:09 <BROADCAST,MULTICAST,UP,LOWER_UP> ","$ ip -br addr"],["6 packets transmitted, 3 received, 50% packet loss, time 1035ms","6 packets transmitted, 3 received, 50% packet loss, time 1041ms",";; communications error to 10.77.0.2#53: timed out","6 packets transmitted, 6 received, 0% packet loss, time 1040ms","6 packets transmitted, 6 received, 0% packet loss, time 1040ms","10 packets transmitted, 10 received, 0% packet loss, time 1857ms","6 packets transmitted, 6 received, 0% packet loss, time 1036ms","6 packets transmitted, 6 received, 0% packet loss, time 1035ms","10 packets transmitted, 10 received, 0% packet loss, time 1871ms","eth0@if1346      DOWN           de:50:a7:79:0c:08 <BROADCAST,MULTICAST> ","eth0@if1346      DOWN           10.77.0.10/24 ","ping: connect: Network is unreachable","6 packets transmitted, 6 received, 0% packet loss, time 1032ms","6 packets transmitted, 6 received, 0% packet loss, time 1033ms","10 packets transmitted, 10 received, 0% packet loss, time 1872ms","6 packets transmitted, 6 received, 0% packet loss, time 1036ms","6 packets transmitted, 6 received, 0% packet loss, time 1033ms","10 packets transmitted, 10 received, 0% packet loss, time 1869ms","6 packets transmitted, 6 received, 0% packet loss, time 1034ms","6 packets transmitted, 6 received, 0% packet loss, time 1035ms",";; communications error to 10.77.0.2#53: connection refused","6 packets transmitted, 6 received, 0% packet loss, time 1039ms","6 packets transmitted, 6 received, 0% packet loss, time 1034ms","10 packets transmitted, 10 received, 0% packet loss, time 1869ms","6 packets transmitted, 6 received, 0% packet loss, time 1034ms","6 packets transmitted, 6 received, 0% packet loss, time 1036ms","From 10.77.0.10 icmp_seq=1 Destination Host Unreachable","6 packets transmitted, 6 received, 0% packet loss, time 1038ms","6 packets transmitted, 6 received, 0% packet loss, time 1035ms","From 10.77.0.10 icmp_seq=1 Destination Host Unreachable","6 packets transmitted, 6 received, 0% packet loss, time 1032ms","6 packets transmitted, 6 received, 0% packet loss, time 1034ms","10 packets transmitted, 10 received, 0% packet loss, time 1826ms","prohibit 10.77.0.2 ","6 packets transmitted, 6 received, 0% packet loss, time 1036ms",";; no servers could be reached","eth0@if1326      DOWN           a2:81:8f:a3:07:c1 <BROADCAST,MULTICAST> ","eth0@if1326      DOWN           10.77.0.10/24 ","ping: connect: Network is unreachable","6 packets transmitted, 6 received, 0% packet loss, time 1038ms","6 packets transmitted, 6 received, 0% packet loss, time 1038ms","10 packets transmitted, 10 received, 0% packet loss, time 1869ms","6 packets transmitted, 6 received, 0% packet loss, time 1033ms","6 packets transmitted, 6 received, 0% packet loss, time 1036ms","10 packets transmitted, 10 received, 0% packet loss, time 1821ms","6 packets transmitted, 6 received, 0% packet loss, time 1014ms","6 packets transmitted, 6 received, 0% packet loss, time 1032ms","10 packets transmitted, 10 received, 0% packet loss, time 1871ms","6 packets transmitted, 6 received, 0% packet loss, time 1028ms","6 packets transmitted, 6 received, 0% packet loss, time 1030ms","10 packets transmitted, 10 received, 0% packet loss, time 1865ms","unreachable 10.77.0.2 ","6 packets transmitted, 6 received, 0% packet loss, time 1035ms","ping: connect: No route to host","6 packets transmitted, 6 received, 0% packet loss, time 1035ms","6 packets transmitted, 6 received, 0% packet loss, time 1035ms","10 packets transmitted, 10 received, 0% packet loss, time 1857ms","6 packets transmitted, 6 received, 0% packet loss, time 1039ms","6 packets transmitted, 6 received, 0% packet loss, time 1033ms","10 packets transmitted, 10 received, 0% packet loss, time 1866ms"],["### interfaces","$ ip -br link","lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> ","eth0@if1414      UP             72:38:07:8f:a7:f4 <BROADCAST,MULTICAST,UP,LOWER_UP> ","exit 0","### addresses","$ ip -br addr","lo               UNKNOWN        127.0.0.1/8 ::1/128 ","eth0@if1414      UP             10.77.0.10/24 ","exit 0","### routes","$ ip route","default via 10.77.0.1 dev eth0 ","10.77.0.0/24 dev eth0 proto kernel scope link src 10.77.0.10 ","exit 0","### resolver","$ grep -E ^(nameserver|search|options) /etc/resolv.conf","nameserver 10.77.0.2","exit 0","### gateway","$ ping -n -c 6 -i 0.2 -W 1 10.77.0.1","PING 10.77.0.1 (10.77.0.1) 56(84) bytes of data.","64 bytes from 10.77.0.1: icmp_seq=1 ttl=64 time=0.370 ms","64 bytes from 10.77.0.1: icmp_seq=2 ttl=64 time=0.268 ms","64 bytes from 10.77.0.1: icmp_seq=3 ttl=64 time=0.218 ms","64 bytes from 10.77.0.1: icmp_seq=4 ttl=64 time=0.326 ms","64 bytes from 10.77.0.1: icmp_seq=5 ttl=64 time=0.284 ms","64 bytes from 10.77.0.1: icmp_seq=6 ttl=64 time=0.279 ms","--- 10.77.0.1 ping statistics ---","6 packets transmitted, 6 received, 0% packet loss, time 1038ms","rtt min/avg/max/mdev = 0.218/0.290/0.370/0.047 ms","exit 0","### resolver reachable","$ ping -n -c 6 -i 0.2 -W 1 10.77.0.2","PING 10.77.0.2 (10.77.0.2) 56(84) bytes of data.","64 bytes from 10.77.0.2: icmp_seq=1 ttl=64 time=0.292 ms","64 bytes from 10.77.0.2: icmp_seq=2 ttl=64 time=0.234 ms","64 bytes from 10.77.0.2: icmp_seq=3 ttl=64 time=0.189 ms","64 bytes from 10.77.0.2: icmp_seq=4 ttl=64 time=0.153 ms","64 bytes from 10.77.0.2: icmp_seq=5 ttl=64 time=0.188 ms","64 bytes from 10.77.0.2: icmp_seq=6 ttl=64 time=0.206 ms","--- 10.77.0.2 ping statistics ---","6 packets transmitted, 6 received, 0% packet loss, time 1038ms","rtt min/avg/max/mdev = 0.153/0.210/0.292/0.043 ms","exit 0","### name lookup","$ dig +time=2 +tries=1 +nocmd +nostats app.lab",";; Got answer:",";; ->>HEADER<<- opcode: QUERY, status: NOERROR, id: 25829",";; flags: qr aa rd ra; QUERY: 1, ANSWER: 1, AUTHORITY: 0, ADDITIONAL: 1",";; OPT PSEUDOSECTION:","; EDNS: version: 0, flags:; udp: 1232",";; QUESTION SECTION:",";app.lab.\t\t\tIN\tA",";; ANSWER SECTION:","app.lab.\t\t0\tIN\tA\t10.77.0.2","exit 0","### target ping","$ ping -n -c 10 -i 0.2 -W 1 app.lab","PING app.lab (10.77.0.2) 56(84) bytes of data."],["export LC_ALL=C","for f in \"$@\"; do","  awk -v id=\"$(basename \"$f\" .txt)\" '","    /^### / { sec = substr($0, 5) }","    sec == \"interfaces\" && $1 ~ /^eth/ && ($2 == \"DOWN\" || /NO-CARRIER/) { link = 1 }","    sec == \"routes\" && /^(unreachable|prohibit|blackhole) / { route = 1 }","    /\\(no default route\\)/ { route = 1 }","    /Network is unreachable/ { route = 1 }","    sec ~ /ping|gateway|reachable/ && /packets transmitted/ {","      for (i = 1; i <= NF; i++) if ($i ~ /%$/) { p = $i + 0; if (p > 0 && p < 100) loss = 1 }","    }","    sec == \"target ping\" && /^rtt/ { split($4, r, \"/\"); if (r[2] + 0 > 50) slow = 1 }","    sec == \"target ping\" && /packets transmitted/ && / 0% packet loss/ { pingok = 1 }","    sec == \"name lookup\" && /(timed out|SERVFAIL|NXDOMAIN|REFUSED|no servers could be reached|connection refused)/ { dns = 1 }","    sec == \"name lookup\" && /ANSWER SECTION/ { answer = 1 }","    sec == \"http\" && /Connection refused/ { refused = 1 }","    sec == \"http\" && /(timed out|No route to host)/ { stuck = 1 }","    END {","      c = \"healthy\"","      if (link) c = \"link\"","      else if (route) c = \"routing\"","      else if (loss) c = \"loss\"","      else if (dns || !answer) c = \"dns\"","      else if (slow) c = \"latency\"","      else if (refused) c = \"refused\"","      else if (stuck && pingok) c = \"filtered\"","      else if (stuck) c = \"routing\"","      printf \"%s\\t%s\\n\", id, c","    }' \"$f\"","done","0bbffe3a20f1\tloss","0d6727bb2b2a\thealthy","0deb2c820a4f\thealthy","0e52b74750fc\thealthy","0ec39586118d\tlink","0f04494428b2\thealthy","1215863bfb3b\tfiltered","13ce0c93ef0b\thealthy","14b1fd8ac7a1\thealthy","179e6d18dda7\thealthy","1c547ea4e60d\tdns","1cc97d4566f9\thealthy","2369b654f7e2\thealthy","2e466696d5d0\trouting","323313620413\thealthy","32b8bad8415a\trouting","362a9432047f\tlatency","392b091a65ac\trouting","3b6cc59741a3\tlink","3c363721bd93\tfiltered","3ed7383f347e\tlatency","42fd55eb7620\tfiltered","436ffe03ef60\tfiltered","4fdcffe805c6\trouting","53d76025c585\thealthy","57b9e7cd8c0e\thealthy","63837e965e8f\tfiltered","6702ca1cad69\thealthy","6ded6184a5ce\tfiltered","6e98c71ff907\thealthy"],["rules diagnosis: loss","0.77\thost 0ec39586118d","0.45\thost 1215863bfb3b","rules diagnosis: dns","0.59\thost 2e466696d5d0","0.46\thost 32b8bad8415a","rules diagnosis: latency","0.5\thost 392b091a65ac","0.81\thost 3b6cc59741a3","rules diagnosis: filtered","0.79\thost 3ed7383f347e","0.76\thost 42fd55eb7620","rules diagnosis: filtered","0.73\thost 4fdcffe805c6","0.46\thost 63837e965e8f","rules diagnosis: filtered","0.54\thost 715afb6cbeb2","0.76\thost 72d66132f92a","rules diagnosis: routing","0.85\thost 91b9b2ff0f0e","0.52\thost 92a09001f8cf","rules diagnosis: routing","0.56\thost a207474dea12","0.59\thost a58e9564e16b","rules diagnosis: filtered","0.61\thost b6f5e9ec89b4","0.93\thost ca835d8582b3","rules diagnosis: refused","0.58\thost f21666bd2d83","0.68\thost f4bfb6b790d6"],["0.45\t1215863bfb3b\tfiltered","0.46\t32b8bad8415a\trouting","0.46\t63837e965e8f\tfiltered","0.50\t392b091a65ac\trouting","0.50\t9d1b3750444e\trouting","0.52\t6ded6184a5ce\tfiltered","0.52\t92a09001f8cf\trouting","0.53\tb5ce195ec957\tfiltered","0.54\t715afb6cbeb2\trouting","0.55\t73b2bcb1a9b0\trouting","0.56\t3c363721bd93\tfiltered","0.56\t436ffe03ef60\tfiltered","0.56\ta207474dea12\trouting","0.58\tf21666bd2d83\trouting","0.59\t2e466696d5d0\trouting","0.59\ta58e9564e16b\tfiltered","0.60\t0bbffe3a20f1\tloss","0.61\tb6f5e9ec89b4\tfiltered","0.68\tf4bfb6b790d6\tfiltered","0.73\t4fdcffe805c6\trouting","0.76\t42fd55eb7620\tfiltered","0.76\t72d66132f92a\tloss","0.77\t0ec39586118d\tlink","0.77\t362a9432047f\tlatency","0.79\t3ed7383f347e\tlatency","0.81\t3b6cc59741a3\tlink","0.85\t1c547ea4e60d\tdns","0.85\t91b9b2ff0f0e\tdns","0.92\tcc31a33213ee\trefused","0.93\tca835d8582b3\trefused"],["3e452645a3c6f0fe592467fb6c07e9b7ed153a53a274982e83861a5c2ee09d45  MANIFEST.out","b820c77686f8349dd2f3a02f91cac86fc81b0c7e08e5754160353491e551c965  pipeline.sh","92a3d7f5dd9ec2533d1af424ef4429ce14b861b48a627bc757308a5c65ddd152  rerun.sh","7893baffb5807a38a29e77e40fd58d26ea7e7ad668378444df9076c2ea908888  rules.sh","e0ac6e2e39f4ddd17841d30cfa43a7a786c5142a1a692f3b8f4d7eb5c18238e8  runs/0bbffe3a20f1.txt","fcb90cebd3fe95aac73e14bf15ba57486ae927e5bf10df7f63b2f3126a07c581  runs/0d6727bb2b2a.txt","831601af1428bbfa0217b8e5dd47e541aca1c647131e67b2a126bf7206f38a91  runs/0deb2c820a4f.txt","9bd61a049f488f5dba1e453e78365b0cd6f4790b2a68d971b64c091291f76616  runs/0e52b74750fc.txt","29f13def1b7e81a664b2bb60f4d82fd8e8045deee40d0fd106840d73828c8a6d  runs/0ec39586118d.txt","d7c0b47dc4b6d19acd5081d19f46ba9c2d0f9ac95b1466dd01dd8c210d30d82d  runs/0f04494428b2.txt","69540c2179af8d4d799cbb1e736addcae43ae5329d5e6a21bb08415b9a0e1e5c  runs/1215863bfb3b.txt","3d3b3926b601d4e77c2a88a120edac3b3d6761fe4557e34c6179b1f81905f65b  runs/13ce0c93ef0b.txt","e9baf753161fdc4977410d8aa4ba0cc56437237897fd3d057424e034802835be  runs/14b1fd8ac7a1.txt","42a637875fe637cda35ec695016fc6b7c2a660a85255b7f5d2e560afc935ea82  runs/179e6d18dda7.txt","5e71348a890477a55325f9fc2fe949b7425644f8141d1053144abf457fb47b71  runs/1c547ea4e60d.txt","16b2fcebc73b67debd49286864dad0d5029fd6429fe6ab9f253c2b0464e3d354  runs/1cc97d4566f9.txt","f878a57fa152793f91db61edb3431c92126c618153a4a73ff95caf46ec6a1eb8  runs/2369b654f7e2.txt","4cff8ed0690d6fa45c3cc23136cccd4a7f2da55570f0718efa4e895d27872af4  runs/2e466696d5d0.txt","285ef0de12500a15b2ac46213e5a19441cd0fab8b71ddf1bdc55994b2612831a  runs/323313620413.txt","8c7a29ddd35be5525ea015bed7171c70fc50bb521e769fa2640fb948f3ea2feb  runs/32b8bad8415a.txt","edb53c5fe6d791a2c2cbed12f7721b3c22ef4b033698226623480f9f976265e8  runs/362a9432047f.txt","59a449e2b4de19ee1a3820733ddabea4cb6a01f53528b4c3b190d48d143a6499  runs/392b091a65ac.txt","e9e102b2a644f0ac24e00c874d2f88dc540002f9ad7ef2d9460aafefb7102234  runs/3b6cc59741a3.txt","709d4414ad9204f878c13fd5e3dbf785d2c44602012b4eaee4842f395f2028ec  runs/3c363721bd93.txt","62527371f54a45c698b4b5f549adf48dd813cda655cb0091839719988642c799  runs/3ed7383f347e.txt","624c9dbc9fc74b66e179d27c71435fe5d4691f1142c5f287705fb08815099776  runs/42fd55eb7620.txt","7a0234565b87fda23229c211223cfee05fe8499e1897f9719928f54fff116293  runs/436ffe03ef60.txt","f48527d610cfe6da0e9710abf7bc7700bd761e40272d7624ac2983a99dc97757  runs/4fdcffe805c6.txt","141d18a13144fb70abf3769a502dfa30713a91ae9f462c2a97a56c361b59f2df  runs/53d76025c585.txt","320e962d570600f19deef7fe7615d48cfb3ae28949c51337322f4fc5a4dfa4c2  runs/57b9e7cd8c0e.txt","385f7c380d2437d9322d145ec1416bb53116fc9d32f068978ed3a6069b858c21  runs/63837e965e8f.txt","0dae2aeb3740c67605e047b197aab23e373ca2e4958cd62d3a34939ed2ec3241  runs/6702ca1cad69.txt","56a9eba6bbd653bcf2ddd49a80c052a51fe557233651e71aa21e89a234c65e79  runs/6ded6184a5ce.txt","cd33a154d3d17a78071050c231cb96565e7ada6c61b4ce14492ebd1f01bc1c4e  runs/6e98c71ff907.txt","aa3ce734cd5391c494fcaafbcdf4b57f689b368fc4a34896902553b163f788ea  runs/6fa555fc8f37.txt","23dace29fabf1f705b354c67f20dd2424123618d74ca84fce0e95bc6d69d9a0f  runs/715afb6cbeb2.txt","dcb005bfeabb656fe8cdad8fdc263f0b5ee80cf52612d0d958261a46c5a34d6b  runs/72d66132f92a.txt","45992c55f36b73be408cd655f7475ee716dc263ca44f4e62b12d3e5dbb50506d  runs/73b2bcb1a9b0.txt","79fe0f860b69d10340fcd5fec79c3733152ab0c5bdd306a86126a633ff84ce3d  runs/76ecadab7cde.txt","f240fc62f42c203a86834f52763681f88db39c40dece73b4fd18ff005287828e  runs/8066242ee4ab.txt","sealed: every output reproduced"]],"cmd":["sh collect.sh app.lab http://app.lab:8080/big.bin","ping -n -c 10 -i 0.2 -W 1 app.lab","find runs -name '*.txt' | sort","sh rules.sh runs/*.txt > out/rules.tsv","jif -z --max-records 200 --max-bytes 8192 --yes ... --no ... \"$HOST Does the diagnosis hold?\"","jif --replay --cache tape.jsonl --emit p ... | sort -n","sh rerun.sh"],"answers":323};
+const cv = document.getElementById("net"), g = cv.getContext("2d");
+const sec = document.getElementById("netstory");
+const chs = [...sec.querySelectorAll(".nch")], rail = document.getElementById("nrail");
+const NCH = chs.length;
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const ease = u => (u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const lerp = (a, b, u) => a + (b - a) * u;
+const rnd = i => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const MONO = '"IBM Plex Mono", ui-monospace, Menlo, monospace', SERIF = '"Instrument Serif", Georgia, serif';
+let W = 0, H = 0, DPR = 1, narrow = false;
+function resize() {
+  DPR = Math.min(2, devicePixelRatio || 1); W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR); narrow = W < 980;
+}
+
+/* ---------- data ---------- */
+const BINS = ["healthy", "link", "routing", "dns", "loss", "latency", "refused", "filtered"];
+const SHORT = { healthy: "ok", routing: "route", latency: "lat", refused: "ref", filtered: "filt" };
+const BX = b => (b - 3.5) * 1.75 - 1.2, EX = BX(7) + 2.7, LIFT = .13;
+const HOSTS = D.hosts.map((h, k) => ({ id: h[0], t: h[1], r: h[2], d: h[3], p: h[4], k }));
+const ranked = HOSTS.filter(h => h.p !== null).sort((a, b) => a.p - b.p || (a.id < b.id ? -1 : 1));
+ranked.forEach((h, i) => { h.rank = i; });
+const NR = ranked.length, WRONG = ranked.filter(h => h.r !== h.t).length;
+const count3 = {}, count4 = {};
+HOSTS.forEach(h => {
+  const c = h.k % 8, r = Math.floor(h.k / 8);
+  h.hx = (c - 3.5) * 1.5; h.hy = (r - 3.5) * 1.5 + .6; h.broken = h.t !== "healthy";
+  h.wrong = h.p !== null && h.r !== h.t; h.esc = h.d === "escalate";
+  h.i3 = count3[h.r] = (count3[h.r] || 0) + 1;
+  const b4 = h.esc ? "escalate" : h.r; h.i4 = count4[b4] = (count4[b4] || 0) + 1;
+  h.dl = rnd(h.k * 3 + 1);
+});
+const STAGES = [
+  h => ({ x: h.hx, y: h.hy, z: .3, st: 0, hs: 1, a: 0 }),
+  h => ({ x: h.hx, y: h.hy, z: .3, st: 0, hs: 1, a: 0 }),
+  h => ({ x: h.hx, y: h.hy, z: 1.2, st: 0, hs: 1, a: 1 }),
+  h => ({ x: BX(BINS.indexOf(h.r)), y: 0, z: .06 + (h.i3 - 1) * LIFT, st: 0, hs: 1, a: 1 }),
+  h => (h.esc ? { x: EX, y: 0, z: .06 + (h.i4 - 1) * LIFT, st: 0, hs: 1, a: 1 }
+              : { x: BX(BINS.indexOf(h.r)), y: 0, z: .06 + (h.i4 - 1) * LIFT, st: 0, hs: 1, a: 1 }),
+  h => (h.p !== null ? { x: (h.rank - (NR - 1) / 2) * .52, y: 0, z: 0, st: 1, hs: h.p * 7, a: 1 }
+                     : { ...STAGES[4](h), a: 0 }),
+  h => ({ x: 0, y: 0, z: .08 + h.k * .036, st: 0, hs: 1, a: 1 }),
+];
+const KEYS = ["x", "y", "z", "st", "hs", "a"];
+const CAM = [
+  { az: -32, el: 50, z: .88, tx: 0, ty: -2.4, tz: .2, oy: .06, nz: 0.95 },
+  { az: -24, el: 45, z: .94, tx: 0, ty: -2, tz: .2, oy: .06, nz: 0.95 },
+  { az: -30, el: 37, z: .96, tx: 0, ty: -1.2, tz: .8, oy: .05, nz: 0.95 },
+  { az: -15, el: 25, z: .86, tx: -.6, ty: 0, tz: 1.9, oy: .02, nz: 0.8 },
+  { az: -13, el: 23, z: .84, tx: -.3, ty: 0, tz: 2, oy: .02, nz: 0.72 },
+  { az: -3, el: 11, z: .8, tx: -.6, ty: 0, tz: 2.6, oy: 0, nz: 0.7 },
+  { az: -34, el: 30, z: 1.75, tx: 0, ty: 0, tz: 1.1, oy: 0, nz: 1 },
+];
+const win = (T, s) => clamp((T - (s - .2)) / .7);
+const stageP = (T, s, h) => {
+  if (s === 4) {  // the beam passes the sheet's pile, then the sheet moves
+    const bx = beamX(T), x3 = STAGES[3](h).x;
+    return clamp((bx - x3 - .2) / 1.1);
+  }
+  return clamp((T - (s - .2) - h.dl * .3) / .4);
+};
+const beamX = T => lerp(BX(0) - 1.6, EX + 1.6, clamp((T - 3.8) / .62));
+
+/* ---------- projection ---------- */
+let ca, sa, ce, se, S, OX, OY, cam;
+const L = (() => { const v = [-.5, .45, .75], l = Math.hypot(...v); return v.map(x => x / l); })();
+function C(p) {
+  const x = p[0] - cam.tx, y = p[1] - cam.ty, z = p[2] - cam.tz;
+  const x1 = x * ca - y * sa, y1 = x * sa + y * ca;
+  return [OX + x1 * S, OY + (y1 * se - z * ce) * S, y1 * ce + z * se];
+}
+const facing = n => { const y1 = n[0] * sa + n[1] * ca; return y1 * ce + n[2] * se; };
+const lum = n => clamp(n[0] * L[0] + n[1] * L[1] + n[2] * L[2], 0, 1);
+const grey = (v, a = 1) => `rgba(${v | 0},${v | 0},${(v - 4) | 0},${a})`;
+
+function poly(pts, fill, stroke, lw = 1) {
+  g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
+  g.closePath();
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = lw; g.stroke(); }
+}
+// A box as drawables: its visible faces, shaded; wire = 1 draws it as an outline only.
+function box(list, cx, cy, w, d, h, o) {
+  const x0 = cx - w / 2, x1 = cx + w / 2, y0 = cy - d / 2, y1 = cy + d / 2, z1 = Math.max(.01, h);
+  const V = [[x0, y0, 0], [x1, y0, 0], [x1, y1, 0], [x0, y1, 0], [x0, y0, z1], [x1, y0, z1], [x1, y1, z1], [x0, y1, z1]].map(C);
+  const F = [[[4, 5, 6, 7], [0, 0, 1]], [[0, 1, 5, 4], [0, -1, 0]], [[3, 2, 6, 7], [0, 1, 0]], [[0, 3, 7, 4], [-1, 0, 0]], [[1, 2, 6, 5], [1, 0, 0]]];
+  const dep = C([cx, cy, z1 / 2])[2];
+  list.push({ d: dep + (o.bias || 0), f: () => {
+    g.globalAlpha = o.a;
+    for (const [ix, n] of F) {
+      if (facing(n) <= 0) continue;
+      const pts = ix.map(i => V[i]);
+      const v = o.v * (.32 + .68 * lum(n));
+      if (o.wire > .5) poly(pts, grey(14), grey(o.edge || 120), 1);
+      else poly(pts, grey(v), grey(Math.max(0, v - 40), .9), .8);
+    }
+    g.globalAlpha = 1;
+  } });
+}
+function sheet(list, h, s, look) {
+  const w = lerp(.36, .2, s.st), dd = .46;
+  const base = [[-w, -dd, 0], [w, -dd, 0], [w, dd, 0], [-w, dd, 0]];
+  const up = [[-w, 0, s.hs], [w, 0, s.hs], [w, 0, 0], [-w, 0, 0]];
+  const P = base.map((b, i) => C([s.x + lerp(b[0], up[i][0], s.st), s.y + lerp(b[1], up[i][1], s.st), s.z + lerp(b[2], up[i][2], s.st)]));
+  const dep = C([s.x, s.y + lerp(0, 0, s.st), s.z + s.hs * s.st / 2])[2] + .02;
+  list.push({ d: dep, f: () => {
+    g.globalAlpha = s.a;
+    poly(P, look.fill, look.edge, look.lw || .8);
+    if (look.lines && s.st < .5) {
+      g.strokeStyle = look.lines; g.lineWidth = .8; g.beginPath();
+      for (const f of [.28, .46, .64, .8]) {
+        const a = [lerp(P[0][0], P[3][0], f), lerp(P[0][1], P[3][1], f)], b = [lerp(P[1][0], P[2][0], f), lerp(P[1][1], P[2][1], f)];
+        const e = f === .28 ? .55 : .82;
+        g.moveTo(lerp(b[0], a[0], .86), lerp(b[1], a[1], .86)); g.lineTo(lerp(a[0], b[0], e), lerp(a[1], b[1], e));
+      }
+      g.stroke();
+    }
+    g.globalAlpha = 1;
+  } });
+}
+function label(p, text, o = {}) {
+  const q = C(p);
+  g.save();
+  g.globalAlpha = o.a ?? 1;
+  g.font = o.font || `500 ${narrow ? 9.5 : 10.5}px ${MONO}`;
+  if ("letterSpacing" in g) g.letterSpacing = o.ls ?? "1.6px";
+  g.textAlign = o.align || "center"; g.textBaseline = "middle";
+  g.fillStyle = o.color || "#8f8f8a";
+  g.fillText(text, q[0] + (o.dx || 0), q[1] + (o.dy || 0));
+  g.restore();
+}
+
+/* ---------- the terminal ---------- */
+const term = { buf: [], pool: -1, ptr: 0, typed: 0, cmd: "", acc: 0, off: 0, blink: 0 };
+function termFeed(c, dt) {
+  if (c !== term.pool) {
+    term.pool = c; term.ptr = 0; term.typed = 0; term.cmd = "$ " + D.cmd[c];
+    term.buf.push(""); term.buf.push("$ "); term.off = 1;
+    if (reduce) { term.buf[term.buf.length - 1] = term.cmd; term.typed = term.cmd.length; for (let i = 0; i < 40; i++) term.buf.push(D.term[c][i % D.term[c].length]); }
+  }
+  if (reduce) return;
+  term.acc += dt;
+  if (term.typed < term.cmd.length) {
+    while (term.acc > .026 && term.typed < term.cmd.length) { term.acc -= .026; term.typed++; }
+    term.buf[term.buf.length - 1] = term.cmd.slice(0, term.typed);
+  } else {
+    while (term.acc > .085) {
+      term.acc -= .085; const pool = D.term[c];
+      term.buf.push(pool[term.ptr++ % pool.length]); term.off = 1;
+    }
+  }
+  if (term.buf.length > 240) term.buf.splice(0, term.buf.length - 240);
+  term.off = Math.max(0, term.off - dt * 12);
+}
+function drawTerm(time) {
+  const fs = narrow ? 10.5 : 12, LH = fs * 1.42, x = narrow ? 14 : W * .38, maxc = Math.floor((W - x - 60) / (fs * .6));
+  g.font = `400 ${fs}px ${MONO}`; g.textAlign = "left"; g.textBaseline = "alphabetic";
+  if ("letterSpacing" in g) g.letterSpacing = "0px";
+  const n = Math.ceil(H / LH) + 1, b = term.buf, y0 = H - 34 + term.off * LH;
+  for (let j = 0; j < n && j < b.length; j++) {
+    const s = b[b.length - 1 - j]; if (!s) continue;
+    const a = j === 0 ? .62 : j < 7 ? lerp(.42, .14, j / 7) : .11;
+    g.fillStyle = `rgba(214,214,208,${a})`;
+    g.fillText(s.length > maxc ? s.slice(0, maxc - 1) + "…" : s, x, y0 - j * LH);
+  }
+  const last = b[b.length - 1] || "";
+  if (last.startsWith("$") && Math.floor(time * 2.2) % 2 === 0) {
+    const cw = g.measureText(last.length > maxc ? last.slice(0, maxc) : last).width;
+    g.fillStyle = "rgba(214,214,208,.62)"; g.fillRect(x + cw + 2, y0 - fs * .82, fs * .55, fs * .98);
+  }
+  for (let y = 0; y < H; y += 3) { g.fillStyle = "rgba(0,0,0,.16)"; g.fillRect(0, y, W, 1); }
+}
+
+/* ---------- a frame ---------- */
+function frame(T, time) {
+  cam = { ...CAM[0] };
+  for (let s = 1; s < CAM.length; s++) { const u = ease(win(T, s)); for (const k in cam) cam[k] = lerp(cam[k], CAM[s][k], u); }
+  const az = cam.az * Math.PI / 180, el = cam.el * Math.PI / 180;
+  ca = Math.cos(az); sa = Math.sin(az); ce = Math.cos(el); se = Math.sin(el);
+  S = (narrow ? Math.min(W, H * .75) / 15.5 * cam.nz : Math.min(W * .6, H) / 15) * cam.z;
+  OX = narrow ? W / 2 : W * .62; OY = narrow ? H * (.31 + cam.oy * .3) : H * (.5 + cam.oy);
+
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  g.fillStyle = "#060606"; g.fillRect(0, 0, W, H);
+  drawTerm(time);
+  const vg = g.createRadialGradient(OX, OY, 0, OX, OY, Math.max(W, H) * .5);
+  vg.addColorStop(0, "rgba(6,6,6,.82)"); vg.addColorStop(.55, "rgba(6,6,6,.55)"); vg.addColorStop(1, "rgba(6,6,6,0)");
+  g.fillStyle = vg; g.fillRect(0, 0, W, H);
+
+  const w1 = win(T, 1), w2 = win(T, 2), w3 = win(T, 3), w4 = clamp((T - 3.8) / .7), w5 = win(T, 5), w6 = win(T, 6);
+  const grid = 1 - w5 * .7;
+  // floor grid
+  g.strokeStyle = `rgba(238,238,234,${.05 * grid})`; g.lineWidth = 1; g.beginPath();
+  for (let v = -9; v <= 9; v += 1.5) {
+    let a = C([v, -9, 0]), b = C([v, 9, 0]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+    a = C([-9, v, 0]); b = C([9, v, 0]); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]);
+  }
+  g.stroke();
+
+  // packets: host to service
+  const pk = (1 - w3) * (1 - w2 * .55);
+  if (pk > .01) {
+    const top = [0, -8.1, 2.9];
+    for (const h of HOSTS) {
+      const br = h.broken ? ease(clamp((T - .8 - h.dl * .3) / .4)) : 0;
+      const a = C([h.hx, h.hy, .5]), b = C(top);
+      const cut = lerp(1, .42, br);
+      g.setLineDash(br > .5 ? [3, 4] : []);
+      g.strokeStyle = `rgba(238,238,234,${.13 * pk})`; g.beginPath(); g.moveTo(a[0], a[1]);
+      g.lineTo(lerp(a[0], b[0], cut), lerp(a[1], b[1], cut)); g.stroke();
+      const ph = reduce ? .5 : (time * .32 + rnd(h.k)) % 1;
+      if (ph < cut) {
+        const fade = br > .5 ? 1 - ph / cut : 1;
+        g.fillStyle = `rgba(238,238,234,${.9 * pk * fade})`;
+        g.fillRect(lerp(a[0], b[0], ph) - 1.5, lerp(a[1], b[1], ph) - 1.5, 3, 3);
+      }
+      if (br > .5) {
+        const m = [lerp(a[0], b[0], cut), lerp(a[1], b[1], cut)];
+        g.strokeStyle = `rgba(238,238,234,${.6 * pk})`; g.setLineDash([]); g.beginPath();
+        g.moveTo(m[0] - 3, m[1] - 3); g.lineTo(m[0] + 3, m[1] + 3); g.moveTo(m[0] + 3, m[1] - 3); g.lineTo(m[0] - 3, m[1] + 3); g.stroke();
+      }
+    }
+    g.setLineDash([]);
+  }
+
+  const list = [];
+  // the service
+  const sv = 1 - w3;
+  if (sv > .01) box(list, 0, -8.6, 1.5, 1.5, 3.3 * sv, { v: 235, a: sv });
+  // hosts
+  for (const h of HOSTS) {
+    const br = h.broken ? ease(clamp((T - .8 - h.dl * .3) / .4)) : 0;
+    const sink = ease(stageP(T, 3, h));
+    const ha = lerp(1, .14, sink) * (1 - w5);
+    if (ha > .01) box(list, h.hx, h.hy, .82, .82, lerp(.45, .03, sink), { v: 230, a: ha, wire: Math.max(br, sink), edge: lerp(120, 70, sink) });
+  }
+  // piles
+  const pile = w3 * (1 - w5);
+  if (pile > .01) {
+    BINS.forEach((b, i) => {
+      box(list, BX(i), 0, .96, 1.16, .02, { v: 60, a: pile, wire: 1, edge: 110, bias: -5 });
+    });
+    if (w4 > .3) box(list, EX, 0, .96, 1.16, .02, { v: 60, a: pile * clamp((w4 - .3) / .3), wire: 1, edge: 238, bias: -5 });
+  }
+  // sheets
+  for (const h of HOSTS) {
+    let s = STAGES[0](h);
+    for (let k = 1; k < STAGES.length; k++) {
+      const u = ease(stageP(T, k, h)); if (u <= 0) continue;
+      const t = STAGES[k](h); const n = {};
+      for (const key of KEYS) n[key] = lerp(s[key], t[key], u);
+      s = n;
+    }
+    if (s.a < .01) continue;
+    if (!reduce && T > 1.7 && T < 2.7) s.z += Math.sin(time * 1.6 + h.k) * .05 * win(T, 2);
+    const e4 = h.esc ? ease(stageP(T, 4, h)) * (1 - w6) : 0, r5 = w5 * (1 - w6);
+    let fill = grey(lerp(196, 252, e4)), edge = grey(lerp(90, 255, e4)), lines = `rgba(0,0,0,${lerp(.35, .55, e4)})`;
+    if (r5 > .5 && h.p !== null) { fill = h.wrong ? grey(244) : grey(16); edge = h.wrong ? grey(255) : grey(150); lines = null; }
+    sheet(list, h, s, { fill, edge, lines });
+  }
+  list.sort((a, b) => a.d - b.d).forEach(o => o.f());
+
+  // labels
+  if (sv > .3 && !narrow) label([0, -8.6, 3.3 * sv + .5], "APP.LAB · 10.77.0.2", { a: sv, color: "#cfcfca" });
+  if (pile > .01) {
+    BINS.forEach((b, i) => {
+      const n = w4 > .5 ? (count4[b] || 0) : (count3[b] || 0);
+      const st = narrow && i % 2 ? 26 : 0;
+      label([BX(i), .95, 0], (narrow ? SHORT[b] || b : b).toUpperCase(), { a: pile, dy: 10 + st });
+      label([BX(i), .95, 0], String(n), { a: pile, dy: 24 + st, color: "#eeeeea" });
+    });
+    if (w4 > .3) {
+      const a = pile * clamp((w4 - .3) / .3);
+      label([EX, .95, 0], narrow ? "ESC" : "ESCALATE", { a, dy: 10, color: "#eeeeea" });
+      label([EX, .95, 0], String(count4.escalate), { a, dy: 26, color: "#eeeeea" });
+    }
+  }
+  // the beam
+  const bA = clamp(w4 * 6) * clamp((1 - w4) * 5) * (1 - w5);
+  if (bA > .01) {
+    const bx = beamX(T), q = [[bx, -1.4, 0], [bx, 1.4, 0], [bx, 1.4, 6.4], [bx, -1.4, 6.4]].map(C);
+    poly(q, `rgba(238,238,234,${.07 * bA})`, null);
+    g.strokeStyle = `rgba(238,238,234,${.9 * bA})`; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(q[0][0], q[0][1]); g.lineTo(q[3][0], q[3][1]); g.moveTo(q[1][0], q[1][1]); g.lineTo(q[2][0], q[2][1]); g.stroke();
+    label([bx, 0, 6.4], "jif", { a: bA, font: `italic ${narrow ? 22 : 30}px ${SERIF}`, color: "#eeeeea", dy: -16, ls: "0px" });
+  }
+  // the ranking
+  if (w5 > .3 && w6 < .7) {
+    const a = clamp((w5 - .3) / .4) * (1 - clamp((w6 - .2) / .4));
+    const xL = (-(NR - 1) / 2) * .52 - .4, xR = ((NR - 1) / 2) * .52 + .4;
+    let p = C([xL, 0, 3.5]), q = C([xR, 0, 3.5]);
+    g.setLineDash([4, 5]); g.strokeStyle = `rgba(238,238,234,${.45 * a})`; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(p[0], p[1]); g.lineTo(q[0], q[1]); g.stroke(); g.setLineDash([]);
+    label([xR, 0, 3.5], "p = 0.5", narrow ? { a, align: "right", dy: -9 } : { a, align: "left", dx: 8 });
+    const lo = ranked.slice(0, 19), x0 = (lo[0].rank - (NR - 1) / 2) * .52 - .24, x1 = (lo[18].rank - (NR - 1) / 2) * .52 + .24;
+    const zt = Math.max(...lo.map(h => h.p)) * 7 + .7;
+    const A = C([x0, 0, zt - .3]), B = C([x0, 0, zt]), Cc = C([x1, 0, zt]), Dd = C([x1, 0, zt - .3]);
+    g.strokeStyle = `rgba(238,238,234,${.85 * a})`; g.lineWidth = 1.2; g.beginPath();
+    g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.lineTo(Cc[0], Cc[1]); g.lineTo(Dd[0], Dd[1]); g.stroke();
+    label([(x0 + x1) / 2, 0, zt], narrow ? `${WRONG} WRONG · ${lo.length} LEAST SURE` : `ALL ${WRONG} WRONG VERDICTS IN THE ${lo.length} LEAST SURE`, { a, dy: -14, color: "#eeeeea" });
+    label([xL, 0, 0], "LEAST SURE", { a, align: "left", dy: 18 });
+    label([xR, 0, 0], "MOST SURE", { a, align: "right", dy: 18 });
+    if (!narrow) {
+      label([xR, 0, 0], "■ RULES WRONG   □ RULES RIGHT", { a, align: "right", dy: 36 });
+    }
+  }
+  // the seal
+  if (w6 > .4) {
+    const a = clamp((w6 - .4) / .35);
+    const top = .08 + 62 * .036 + .35;
+    const V = [[-.75, -.85, 0], [.75, -.85, 0], [.75, .85, 0], [-.75, .85, 0], [-.75, -.85, top], [.75, -.85, top], [.75, .85, top], [-.75, .85, top]].map(C);
+    g.strokeStyle = `rgba(238,238,234,${.9 * a})`; g.lineWidth = 1.2; g.beginPath();
+    for (const [i, j] of [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]]) { g.moveTo(V[i][0], V[i][1]); g.lineTo(V[j][0], V[j][1]); }
+    g.stroke();
+    const st = C([.4, .85, top * .5]), r = (narrow ? 38 : 50) * clamp(a * 1.4);
+    g.save(); g.translate(st[0] + r * .9, st[1]); g.rotate(-.2); g.globalAlpha = a;
+    g.fillStyle = "#eeeeea"; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = "#060606"; g.lineWidth = 1; g.beginPath(); g.arc(0, 0, r * .84, 0, Math.PI * 2); g.stroke();
+    g.fillStyle = "#060606"; g.textAlign = "center"; g.textBaseline = "middle";
+    g.font = `500 ${r * .27}px ${MONO}`; if ("letterSpacing" in g) g.letterSpacing = "2px"; g.fillText("SEALED", 0, -r * .1);
+    g.font = `400 ${r * .12}px ${MONO}`; if ("letterSpacing" in g) g.letterSpacing = "1px";
+    g.fillText("62 HOSTS", 0, r * .2); g.fillText(`${D.answers} ANSWERS`, 0, r * .37);
+    g.restore();
+  }
+}
+
+/* ---------- scroll ---------- */
+chs.forEach((ch, i) => {
+  const b = document.createElement("button");
+  b.setAttribute("aria-label", `Network step ${i + 1}: ${ch.dataset.tab}`);
+  b.innerHTML = `<span>${i + 1} · ${ch.dataset.tab}</span>`;
+  b.addEventListener("click", () => {
+    const span = sec.offsetHeight - innerHeight;
+    scrollTo({ top: sec.offsetTop + span * (i + .3) / NCH, behavior: reduce ? "auto" : "smooth" });
+  });
+  rail.appendChild(b);
+});
+const dots = [...rail.children];
+let T = 0, target = 0, active = -1, last = 0, visible = false;
+function measure() { target = clamp((scrollY - sec.offsetTop) / (sec.offsetHeight - innerHeight)) * (NCH - .001); }
+addEventListener("scroll", measure, { passive: true });
+addEventListener("resize", () => { resize(); measure(); });
+new IntersectionObserver(e => { visible = e[0].isIntersecting; }).observe(sec);
+// The header turns black over the black chapters.
+const dark = new Set();
+const hdr = new IntersectionObserver(es => {
+  es.forEach(e => (e.isIntersecting ? dark.add(e.target) : dark.delete(e.target)));
+  document.body.classList.toggle("dk", dark.size > 0);
+}, { rootMargin: "0px 0px -94% 0px" });
+hdr.observe(sec); hdr.observe(document.getElementById("network"));
+function tick(now) {
+  requestAnimationFrame(tick);
+  const dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (!visible) return;
+  T = reduce ? target : T + (target - T) * Math.min(1, dt * 6);
+  const a = clamp(Math.floor(T + .25), 0, NCH - 1);
+  termFeed(a, dt);
+  frame(T, reduce ? 2 : now / 1000);
+  if (a !== active) {
+    active = a;
+    chs.forEach((c, i) => c.classList.toggle("on", i === a));
+    dots.forEach((b, i) => b.classList.toggle("on", i === a));
+  }
+}
+resize(); measure();
+for (let i = 0; i < 60; i++) term.buf.push(D.term[0][i % D.term[0].length]);
+requestAnimationFrame(t => { last = t; T = target; tick(t); });
+})();
+</script>
+
 </body>
 </html>
